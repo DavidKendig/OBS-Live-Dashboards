@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swamp Dog Games - Guild Wars 2 Livestream</title>
+    <link rel="icon" href="https://wiki.guildwars2.com/favicon.ico" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #0a0a0a;
+            color: #e0d5c0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* Background Slideshow */
+        .background-slideshow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .bg-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .bg-slide.active {
+            opacity: 1;
+        }
+
+        /* Overlay */
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.3) 0%,
+                rgba(0, 0, 0, 0.5) 50%,
+                rgba(10, 10, 10, 0.9) 100%
+            );
+            z-index: 1;
+        }
+
+        /* Content */
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 2rem;
+        }
+
+        .logo {
+            max-width: 500px;
+            width: 90%;
+            height: auto;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 30px rgba(255, 150, 50, 0.5));
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                filter: drop-shadow(0 0 30px rgba(255, 150, 50, 0.5));
+            }
+            50% {
+                filter: drop-shadow(0 0 50px rgba(255, 150, 50, 0.8));
+            }
+        }
+
+        .tagline {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: #c9a959;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .sub-tagline {
+            font-size: 1rem;
+            color: #a89060;
+            margin-bottom: 2rem;
+        }
+
+        /* Countdown Section */
+        .countdown-container {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #c9a959;
+            border-radius: 10px;
+            padding: 2rem 3rem;
+            margin: 2rem 0;
+            box-shadow:
+                0 0 30px rgba(201, 169, 89, 0.3),
+                inset 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .countdown-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: #c9a959;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .live-indicator {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .live-indicator.active {
+            display: flex;
+        }
+
+        .live-dot {
+            width: 12px;
+            height: 12px;
+            background: #ff0000;
+            border-radius: 50%;
+            animation: live-pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes live-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .live-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: #ff4444;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .countdown.hidden {
+            display: none;
+        }
+
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+        }
+
+        .countdown-value {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 150, 50, 0.7);
+            line-height: 1;
+        }
+
+        .countdown-label {
+            font-size: 0.75rem;
+            color: #a89060;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-top: 0.5rem;
+        }
+
+        .countdown-separator {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            color: #c9a959;
+            line-height: 1;
+            opacity: 0.7;
+        }
+
+        .stream-info {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #a89060;
+        }
+
+        /* Mobile QR Code Section */
+        .mobile-qr {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border: 2px solid #c9a959;
+            border-radius: 10px;
+            z-index: 100;
+        }
+
+        .qr-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: #c9a959;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .qr-code {
+            border-radius: 5px;
+            display: block;
+        }
+
+        /* Hide QR code on mobile devices */
+        @media (max-width: 768px) {
+            .mobile-qr {
+                display: none;
+            }
+        }
+
+        /* Stream Channels Section */
+        .stream-channels {
+            margin-top: 2.5rem;
+        }
+
+        .channels-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: #c9a959;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .channels-grid {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .channel-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, rgba(20, 20, 20, 0.9), rgba(40, 40, 40, 0.9));
+            border: 1px solid #444;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            min-width: 180px;
+        }
+
+        .channel-card:hover {
+            transform: translateY(-5px);
+            border-color: #c9a959;
+            box-shadow: 0 10px 30px rgba(201, 169, 89, 0.2);
+        }
+
+        .channel-card.youtube:hover {
+            border-color: #ff0000;
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.2);
+        }
+
+        .channel-card.rumble:hover {
+            border-color: #85c742;
+            box-shadow: 0 10px 30px rgba(133, 199, 66, 0.2);
+        }
+
+        .channel-card.twitch:hover {
+            border-color: #9146FF;
+            box-shadow: 0 10px 30px rgba(145, 70, 255, 0.2);
+        }
+
+        .platform-logo {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 0.75rem;
+        }
+
+        .platform-name {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.25rem;
+        }
+
+        .channel-username {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e0d5c0;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, #c9a959, #8b6914);
+            border: none;
+            color: #1a1a1a;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(201, 169, 89, 0.4);
+        }
+
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+
+        .nav-btn.secondary {
+            background: transparent;
+            border: 2px solid #c9a959;
+            color: #c9a959;
+        }
+
+        .nav-btn.secondary:hover {
+            background: rgba(201, 169, 89, 0.1);
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        footer a {
+            color: #c9a959;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tagline {
+                font-size: 1rem;
+                letter-spacing: 0.2em;
+            }
+
+            .countdown-container {
+                padding: 1.5rem;
+            }
+
+            .countdown-value {
+                font-size: 2rem;
+            }
+
+            .countdown-separator {
+                font-size: 2rem;
+            }
+
+            .countdown-item {
+                min-width: 60px;
+            }
+
+            .nav-btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.9rem;
+            }
+
+            .channel-card {
+                min-width: 150px;
+                padding: 1rem 1.5rem;
+            }
+        }
+
+        /* Dragon Decoration */
+        .dragon-decoration {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #c9a959, transparent);
+            z-index: 2;
+        }
+
+        .dragon-decoration::before,
+        .dragon-decoration::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #c9a959;
+            transform: rotate(45deg);
+            background: #0a0a0a;
+        }
+
+        .dragon-decoration::before {
+            left: 50%;
+            margin-left: -10px;
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="background-slideshow">
+            <div class="bg-slide active" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/08/f8e83path-of-fire-concept-art-DesertLookout.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/08/d5ba0path-of-fire-concept-art-Augury_rock.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/08/d36d7POF_Wallpaper_1920x1200_4.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/07/8ed85Spirit-Vale-wallpaper-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/07/17894c90c42016-07_LWS3-EP1_Wallpapers-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/07/f4790886392016-03_RW2-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/07/60eab2017-05_LWS3-EP5_Wallpaper-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/07/28c632017-02_LWS3-EP4_Wallpaper-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/07/3a88c2017-02_HOT_RaidWing4_Wallpaper-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/07/8c4862016-11_LWS3-EP3_Wallpaper-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/07/c34462016-09_EP2_Wallpaper-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2017/07/ed9951ae8b2016-06_RW3-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2016/06/682fc6a0da2014-08-12_DRp2-1920x1080-1.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2016/06/4612bbafaa9-17_TR-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2016/03/ddd37886392016-03_RW2-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2016/09/3956c3df1a2014-07-15_Ent-1920x1080.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('https://d3qqidoz8mm2hm.cloudfront.net/wp-content/uploads/2013/10/october-2012-concept-3.jpg');"></div>
+        </div>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <img src="https://wiki.guildwars2.com/images/d/df/GW2Logo_new.png" alt="Guild Wars 2" class="logo">
+            <p class="tagline">Live Every Tuesday</p>
+            
+            <div class="countdown-container">
+                <h2 class="countdown-title">Next Livestream</h2>
+                <div class="live-indicator" id="live-indicator">
+                    <span class="live-dot"></span>
+                    <span class="live-text">Let the Fun Begin!</span>
+                </div>
+                <div class="countdown" id="countdown">
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="days">00</span>
+                        <span class="countdown-label">Days</span>
+                    </div>
+                    <span class="countdown-separator">:</span>
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="hours">00</span>
+                        <span class="countdown-label">Hours</span>
+                    </div>
+                    <span class="countdown-separator">:</span>
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="minutes">00</span>
+                        <span class="countdown-label">Minutes</span>
+                    </div>
+                    <span class="countdown-separator">:</span>
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="seconds">00</span>
+                        <span class="countdown-label">Seconds</span>
+                    </div>
+                </div>
+                            </div>
+
+            <!-- Stream Channels -->
+            <div class="stream-channels">
+                <h3 class="channels-title">Watch On</h3>
+                <div class="channels-grid">
+                    <a href="https://www.youtube.com/@SwampDogLivestreams" target="_blank" class="channel-card youtube">
+                        <svg class="platform-logo" viewBox="0 0 24 24" fill="#FF0000">
+                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                        <span class="platform-name">YouTube</span>
+                        <span class="channel-username">@SwampDogLivestreams</span>
+                    </a>
+                    <a href="https://rumble.com/c/swampdoggames" target="_blank" class="channel-card rumble">
+                        <img class="platform-logo" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/rumble.svg" alt="Rumble">
+                        <span class="platform-name">Rumble</span>
+                        <span class="channel-username">@SwampDogGames</span>
+                    </a>
+                    <a href="https://www.twitch.tv/swampdoggames" target="_blank" class="channel-card twitch">
+                        <svg class="platform-logo" viewBox="0 0 24 24" fill="#9146FF">
+                            <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>
+                        </svg>
+                        <span class="platform-name">Twitch</span>
+                        <span class="channel-username">@SwampDogGames</span>
+                    </a>
+                </div>
+            </div>
+
+                    </div>
+
+        <div class="dragon-decoration"></div>
+    </section>
+
+    <footer>
+        <p>Fan stream - Not affiliated with ArenaNet or NCSOFT</p>
+        <p>Guild Wars 2 &copy; ArenaNet, LLC. All rights reserved. | <a href="https://www.guildwars2.com" target="_blank">Official Site</a></p>
+    </footer>
+
+    <!-- Mobile QR Code -->
+    <div class="mobile-qr">
+        <h3 class="qr-title">View on Mobile</h3>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://gw2live.swampdoggames.com&bgcolor=0a0a0a&color=c9a959" alt="QR Code" class="qr-code">
+    </div>
+
+    <script>
+        // Christmas Snow Effect - runs Dec 18 - Jan 1
+        function isChristmasSeason() {
+            const now = new Date();
+            const month = now.getMonth(); // 0-11
+            const day = now.getDate();
+
+            // Dec 18-31 (month 11, days 18-31) or Jan 1 (month 0, day 1)
+            return (month === 11 && day >= 18) || (month === 0 && day <= 1);
+        }
+
+        function createSnowflakes() {
+            if (!isChristmasSeason()) return;
+
+            const snowContainer = document.createElement('div');
+            snowContainer.className = 'snow-container';
+            snowContainer.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1000;overflow:hidden;';
+            document.body.appendChild(snowContainer);
+
+            function createSnowflake() {
+                const snowflake = document.createElement('div');
+                const size = Math.random() * 5 + 2;
+                const startX = Math.random() * window.innerWidth;
+                const drift = (Math.random() - 0.5) * 200;
+                const duration = Math.random() * 5 + 5;
+                const delay = Math.random() * 2;
+
+                snowflake.style.cssText = `
+                    position: absolute;
+                    top: -10px;
+                    left: ${startX}px;
+                    width: ${size}px;
+                    height: ${size}px;
+                    background: white;
+                    border-radius: 50%;
+                    opacity: ${Math.random() * 0.6 + 0.4};
+                    box-shadow: 0 0 ${size}px white;
+                    animation: snowfall ${duration}s linear ${delay}s infinite;
+                    --drift: ${drift}px;
+                `;
+
+                snowContainer.appendChild(snowflake);
+            }
+
+            // Create initial snowflakes
+            for (let i = 0; i < 100; i++) {
+                createSnowflake();
+            }
+
+            // Add snowfall animation keyframes
+            const snowStyle = document.createElement('style');
+            snowStyle.textContent = `
+                @keyframes snowfall {
+                    0% {
+                        transform: translateY(0) translateX(0) rotate(0deg);
+                        opacity: 1;
+                    }
+                    25% {
+                        transform: translateY(25vh) translateX(calc(var(--drift) * 0.5)) rotate(90deg);
+                    }
+                    50% {
+                        transform: translateY(50vh) translateX(var(--drift)) rotate(180deg);
+                    }
+                    75% {
+                        transform: translateY(75vh) translateX(calc(var(--drift) * 0.5)) rotate(270deg);
+                    }
+                    100% {
+                        transform: translateY(100vh) translateX(0) rotate(360deg);
+                        opacity: 0.3;
+                    }
+                }
+            `;
+            document.head.appendChild(snowStyle);
+        }
+
+        // Start snow effect if in Christmas season
+        createSnowflakes();
+
+        // Background Slideshow
+        const slides = document.querySelectorAll('.bg-slide');
+        let currentSlide = 0;
+
+        function nextSlide() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        setInterval(nextSlide, 8000);
+
+        // Countdown Timer to 9 PM Eastern every Tuesday
+        // Helper: get current Eastern Time parts using Intl (handles EST/EDT automatically)
+        function getEasternNow() {
+            const now = new Date();
+            const parts = {};
+            new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York',
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                hour12: false, weekday: 'short'
+            }).formatToParts(now).forEach(p => { parts[p.type] = p.value; });
+            return {
+                year: +parts.year,
+                month: +parts.month - 1,
+                day: +parts.day,
+                hour: +parts.hour === 24 ? 0 : +parts.hour,
+                minute: +parts.minute,
+                second: +parts.second,
+                weekday: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.weekday.replace(',', ''))
+            };
+        }
+
+        function getNextTuesday9PM() {
+            const now = new Date();
+            const et = getEasternNow();
+
+            // Build a target date string in Eastern time for next Tuesday at 9 PM
+            let targetDay = new Date(Date.UTC(et.year, et.month, et.day));
+            const daysUntilTuesday = (2 - et.weekday + 7) % 7;
+            targetDay.setUTCDate(targetDay.getUTCDate() + daysUntilTuesday);
+
+            // If it's Tuesday but past 9 PM Eastern, get next Tuesday
+            if (daysUntilTuesday === 0 && et.hour >= 21) {
+                targetDay.setUTCDate(targetDay.getUTCDate() + 7);
+            }
+
+            // Create a date string and parse it as Eastern time
+            const y = targetDay.getUTCFullYear();
+            const m = String(targetDay.getUTCMonth() + 1).padStart(2, '0');
+            const d = String(targetDay.getUTCDate()).padStart(2, '0');
+            // This creates 9 PM in America/New_York (handles EST/EDT automatically)
+            const targetDate = new Date(`${y}-${m}-${d}T21:00:00`);
+            // Use Intl to get the exact UTC offset for that Eastern time
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York',
+                timeZoneName: 'shortOffset'
+            });
+            const tzParts = formatter.formatToParts(targetDate);
+            const tzName = tzParts.find(p => p.type === 'timeZoneName').value; // e.g. "GMT-4" or "GMT-5"
+            const offsetHours = parseInt(tzName.replace('GMT', ''));
+            // Build the proper UTC timestamp for 9 PM Eastern
+            return new Date(Date.UTC(y, targetDay.getUTCMonth(), targetDay.getUTCDate(), 21 - offsetHours, 0, 0));
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            const target = getNextTuesday9PM();
+            const diff = target - now;
+
+            const countdownEl = document.getElementById('countdown');
+            const liveIndicator = document.getElementById('live-indicator');
+
+            // Check if we're within the stream window (9 PM - 12 AM Eastern on Tuesday)
+            const et = getEasternNow();
+            const isTuesday = et.weekday === 2;
+            const hour = et.hour;
+            const isLiveTime = isTuesday && hour >= 21 && hour < 22;
+            const isPostStreamTime = isTuesday && hour >= 22 && hour < 24;
+
+            // Function to get next Tuesday's date string
+            function getNextTuesdayDate() {
+                const next = new Date(Date.UTC(et.year, et.month, et.day));
+                next.setUTCDate(next.getUTCDate() + 7); // Next week's Tuesday
+                const options = { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' };
+                return next.toLocaleDateString('en-US', options);
+            }
+
+            if (isLiveTime) {
+                // 9 PM - 10 PM: Show "Let the Fun Begin!" indicator
+                countdownEl.classList.add('hidden');
+                liveIndicator.classList.add('active');
+                document.querySelector('.live-dot').style.display = 'block';
+                document.querySelector('.live-text').textContent = 'Let the Fun Begin!';
+                document.querySelector('.live-text').style.color = '#ff4444';
+                document.querySelector('.countdown-title').textContent = 'Now Livestreaming';
+                return;
+            } else if (isPostStreamTime) {
+                // 10 PM - Midnight: Show thanks message
+                countdownEl.classList.add('hidden');
+                liveIndicator.classList.add('active');
+                document.querySelector('.live-dot').style.display = 'none';
+                document.querySelector('.live-text').textContent = 'Thanks for Watching!';
+                document.querySelector('.live-text').style.color = '#c9a959';
+                document.querySelector('.countdown-title').textContent = 'Next Stream: ' + getNextTuesdayDate();
+                return;
+            } else {
+                countdownEl.classList.remove('hidden');
+                liveIndicator.classList.remove('active');
+                document.querySelector('.live-dot').style.display = 'block';
+                document.querySelector('.live-text').style.color = '#ff4444';
+                document.querySelector('.countdown-title').textContent = 'Next Livestream';
+            }
+
+            if (diff <= 0) {
+                setTimeout(updateCountdown, 1000);
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        // Update countdown every second
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>
