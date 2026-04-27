@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>BRB - Tavern Countdown</title>
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        .container {
+            position: relative;
+            width: 1920px;
+            height: 1080px;
+            background: url('BRBTavern.png') center center / cover no-repeat;
+        }
+
+        .timer-box {
+            position: absolute;
+            top: 75%;
+            left: 50%;
+            transform: translate(-50%, 0);
+            background: rgba(0, 0, 0, 0.85);
+            border: 3px solid #c9a84c;
+            border-radius: 12px;
+            padding: 20px 60px;
+            text-align: center;
+            box-shadow:
+                0 0 15px rgba(201, 168, 76, 0.4),
+                0 0 30px rgba(201, 168, 76, 0.15),
+                inset 0 0 15px rgba(201, 168, 76, 0.05);
+            min-width: 320px;
+        }
+
+        .timer-label {
+            font-family: 'MedievalSharp', cursive;
+            color: #c9a84c;
+            font-size: 22px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .timer-display {
+            font-family: 'Cinzel', serif;
+            color: #f0e6c8;
+            font-size: 72px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            text-shadow:
+                0 0 10px rgba(201, 168, 76, 0.6),
+                0 0 20px rgba(201, 168, 76, 0.3);
+            line-height: 1;
+        }
+
+        .timer-display.finished {
+            font-size: 64px;
+            color: #c9a84c;
+            animation: pulse-glow 1.5s ease-in-out infinite;
+            letter-spacing: 4px;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                text-shadow:
+                    0 0 10px rgba(201, 168, 76, 0.6),
+                    0 0 20px rgba(201, 168, 76, 0.3);
+            }
+            50% {
+                text-shadow:
+                    0 0 20px rgba(201, 168, 76, 0.9),
+                    0 0 40px rgba(201, 168, 76, 0.5),
+                    0 0 60px rgba(201, 168, 76, 0.3);
+            }
+        }
+
+        /* Corner ornaments on the timer box */
+        .timer-box::before,
+        .timer-box::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-color: #c9a84c;
+            border-style: solid;
+        }
+
+        .timer-box::before {
+            top: -2px;
+            left: -2px;
+            border-width: 3px 0 0 3px;
+            border-radius: 4px 0 0 0;
+        }
+
+        .timer-box::after {
+            top: -2px;
+            right: -2px;
+            border-width: 3px 3px 0 0;
+            border-radius: 0 4px 0 0;
+        }
+
+        .corner-bl,
+        .corner-br {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-color: #c9a84c;
+            border-style: solid;
+        }
+
+        .corner-bl {
+            bottom: -2px;
+            left: -2px;
+            border-width: 0 0 3px 3px;
+            border-radius: 0 0 0 4px;
+        }
+
+        .corner-br {
+            bottom: -2px;
+            right: -2px;
+            border-width: 0 3px 3px 0;
+            border-radius: 0 0 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="timer-box">
+            <div class="corner-bl"></div>
+            <div class="corner-br"></div>
+            <div class="timer-label">Returning In</div>
+            <div class="timer-display" id="countdown">10:00</div>
+        </div>
+    </div>
+
+    <script>
+        const countdownEl = document.getElementById('countdown');
+        const labelEl = document.querySelector('.timer-label');
+        let totalSeconds = 10 * 60; // 10 minutes
+
+        function updateDisplay() {
+            if (totalSeconds <= 0) {
+                countdownEl.textContent = "Let's Go!";
+                countdownEl.classList.add('finished');
+                labelEl.textContent = "We're Back!";
+                return;
+            }
+
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            countdownEl.textContent =
+                String(minutes).padStart(2, '0') + ':' +
+                String(seconds).padStart(2, '0');
+
+            totalSeconds--;
+            setTimeout(updateDisplay, 1000);
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
