@@ -655,7 +655,7 @@
 
         setInterval(nextSlide, 8000);
 
-        // Countdown Timer to 9 PM Eastern every Tuesday
+        // Countdown Timer to 9 PM Eastern today
         // Helper: get current Eastern Time parts using Intl (handles EST/EDT automatically)
         function getEasternNow() {
             const now = new Date();
@@ -677,57 +677,43 @@
             };
         }
 
-        function getNextTuesday9PM() {
-            const now = new Date();
+        function getToday9PM() {
             const et = getEasternNow();
 
-            // Build a target date string in Eastern time for next Tuesday at 9 PM
-            let targetDay = new Date(Date.UTC(et.year, et.month, et.day));
-            const daysUntilTuesday = (2 - et.weekday + 7) % 7;
-            targetDay.setUTCDate(targetDay.getUTCDate() + daysUntilTuesday);
-
-            // If it's Tuesday but past 9 PM Eastern, get next Tuesday
-            if (daysUntilTuesday === 0 && et.hour >= 21) {
-                targetDay.setUTCDate(targetDay.getUTCDate() + 7);
-            }
-
-            // Create a date string and parse it as Eastern time
-            const y = targetDay.getUTCFullYear();
-            const m = String(targetDay.getUTCMonth() + 1).padStart(2, '0');
-            const d = String(targetDay.getUTCDate()).padStart(2, '0');
-            // This creates 9 PM in America/New_York (handles EST/EDT automatically)
+            // Build 9 PM Eastern for today
+            const y = et.year;
+            const m = String(et.month + 1).padStart(2, '0');
+            const d = String(et.day).padStart(2, '0');
             const targetDate = new Date(`${y}-${m}-${d}T21:00:00`);
-            // Use Intl to get the exact UTC offset for that Eastern time
             const formatter = new Intl.DateTimeFormat('en-US', {
                 timeZone: 'America/New_York',
                 timeZoneName: 'shortOffset'
             });
             const tzParts = formatter.formatToParts(targetDate);
-            const tzName = tzParts.find(p => p.type === 'timeZoneName').value; // e.g. "GMT-4" or "GMT-5"
+            const tzName = tzParts.find(p => p.type === 'timeZoneName').value;
             const offsetHours = parseInt(tzName.replace('GMT', ''));
-            // Build the proper UTC timestamp for 9 PM Eastern
-            return new Date(Date.UTC(y, targetDay.getUTCMonth(), targetDay.getUTCDate(), 21 - offsetHours, 0, 0));
+            return new Date(Date.UTC(y, et.month, et.day, 21 - offsetHours, 0, 0));
         }
 
         function updateCountdown() {
             const now = new Date();
-            const target = getNextTuesday9PM();
+            const target = getToday9PM();
             const diff = target - now;
 
             const countdownEl = document.getElementById('countdown');
             const liveIndicator = document.getElementById('live-indicator');
 
-            // Check if we're within the stream window (9 PM - 12 AM Eastern on Tuesday)
+            // Check if we're within the stream window (9 PM - 12 AM Eastern)
             const et = getEasternNow();
-            const isTuesday = et.weekday === 2;
             const hour = et.hour;
-            const isLiveTime = isTuesday && hour >= 21 && hour < 22;
-            const isPostStreamTime = isTuesday && hour >= 22 && hour < 24;
+            const isLiveTime = hour >= 21 && hour < 22;
+            const isPostStreamTime = hour >= 22 && hour < 24;
 
             // Function to get next Tuesday's date string
             function getNextTuesdayDate() {
                 const next = new Date(Date.UTC(et.year, et.month, et.day));
-                next.setUTCDate(next.getUTCDate() + 7); // Next week's Tuesday
+                const daysUntilTuesday = (2 - et.weekday + 7) % 7 || 7;
+                next.setUTCDate(next.getUTCDate() + daysUntilTuesday);
                 const options = { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' };
                 return next.toLocaleDateString('en-US', options);
             }

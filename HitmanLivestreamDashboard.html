@@ -504,68 +504,28 @@
     };
   }
 
-  // Get 1st and 3rd Thursdays of a given month/year
-  function getFirstAndThirdThursdays(year, month) {
-    const thursdays = [];
-    for (let d = 1; d <= 31; d++) {
-      const date = new Date(year, month - 1, d);
-      if (date.getMonth() !== month - 1) break;
-      if (date.getDay() === 4) thursdays.push(d); // 4 = Thursday
-    }
-    return [thursdays[0], thursdays[2]]; // 1st and 3rd
-  }
-
-  // Find the next stream date (Tuesday every week OR 1st/3rd Thursday)
-  function getNextStreamDate() {
+  // Get today at 9 PM Eastern
+  function getToday9PM() {
     const et = getETNow();
-    const candidates = [];
-
-    // Check up to 5 weeks out for Tuesdays
-    for (let offset = 0; offset <= 35; offset++) {
-      const future = new Date(et.year, et.month - 1, et.day + offset);
-      const fYear = future.getFullYear();
-      const fMonth = future.getMonth() + 1;
-      const fDay = future.getDate();
-      const fDow = future.getDay();
-
-      if (fDow === 2) {
-        // Tuesday
-        const streamTime = etToLocal(fYear, fMonth, fDay, 21);
-        // Only add if stream hasn't ended (1 hour grace)
-        if (streamTime.getTime() + 3600000 > et.now.getTime()) {
-          candidates.push({ date: streamTime, type: 'tuesday', label: '9:00 PM EST — Every Tuesday' });
-        }
-      }
-
-      if (fDow === 4) {
-        // Thursday — check if it's the 1st or 3rd
-        const [first, third] = getFirstAndThirdThursdays(fYear, fMonth);
-        if (fDay === first || fDay === third) {
-          const streamTime = etToLocal(fYear, fMonth, fDay, 21);
-          if (streamTime.getTime() + 3600000 > et.now.getTime()) {
-            const which = fDay === first ? '1st' : '3rd';
-            candidates.push({ date: streamTime, type: 'thursday', label: `9:00 PM EST — ${which} Thursday` });
-          }
-        }
-      }
-
-      if (candidates.length >= 2) break; // We have enough to find the soonest
-    }
-
-    // Sort by date, return the earliest
-    candidates.sort((a, b) => a.date - b.date);
-    return candidates[0];
+    return etToLocal(et.year, et.month, et.day, 21);
   }
 
-  let nextStream = getNextStreamDate();
-  let targetTime = nextStream.date;
+  // Get next Tuesday at 9 PM Eastern
+  function getNextTuesday9PM() {
+    const et = getETNow();
+    const daysUntilTuesday = (2 - et.weekday + 7) % 7 || 7;
+    const next = new Date(et.year, et.month - 1, et.day + daysUntilTuesday);
+    return etToLocal(next.getFullYear(), next.getMonth() + 1, next.getDate(), 21);
+  }
+
+  let targetTime = getToday9PM();
 
   // Display formatted date and schedule label
   const dateEl = document.getElementById('event-date');
   const eventTimeEl = document.getElementById('event-time');
   const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
   dateEl.textContent = targetTime.toLocaleDateString('en-US', options);
-  eventTimeEl.textContent = nextStream.label;
+  eventTimeEl.textContent = '9:00 PM EST — Every Tuesday';
 
   const daysEl = document.getElementById('days');
   const hoursEl = document.getElementById('hours');
@@ -592,11 +552,10 @@
         eventTimeEl.textContent = '';
         return;
       } else {
-        // AFTER STREAM STATE: 1+ hours — find the next stream
-        nextStream = getNextStreamDate();
-        targetTime = nextStream.date;
+        // AFTER STREAM STATE: 1+ hours — show next Tuesday
+        targetTime = getNextTuesday9PM();
         dateEl.textContent = targetTime.toLocaleDateString('en-US', options);
-        eventTimeEl.textContent = nextStream.label;
+        eventTimeEl.textContent = '9:00 PM EST — Next Tuesday';
         countdownEl.style.display = 'flex';
         subtitleEl.textContent = 'Stream Commencing In';
         liveBadge.classList.remove('visible');

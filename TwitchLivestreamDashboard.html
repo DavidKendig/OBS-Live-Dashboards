@@ -544,7 +544,7 @@
             </div>
 
             <h1 class="tagline">Game Night Live</h1>
-            <p class="sub-tagline">1st &amp; 3rd Thursday of Every Month &bull; 9 PM EST</p>
+            <p class="sub-tagline">Every Tuesday &bull; 9 PM EST</p>
 
             <div class="countdown-container">
                 <h2 class="countdown-title">Next Stream</h2>
@@ -874,91 +874,55 @@
 
         drawBackground();
 
-        // Get the 1st and 3rd Thursday of a given month/year
-        function getFirstAndThirdThursday(year, month) {
-            const thursdays = [];
-            const date = new Date(year, month, 1);
-            // Find first Thursday
-            while (date.getDay() !== 4) {
-                date.setDate(date.getDate() + 1);
-            }
-            thursdays.push(new Date(date)); // 1st Thursday
-            date.setDate(date.getDate() + 14); // Skip 2 weeks for 3rd Thursday
-            thursdays.push(new Date(date)); // 3rd Thursday
-            return thursdays;
-        }
-
-        // Countdown Timer to 9 PM EST on the 1st and 3rd Thursday
-        function getNextStreamDate() {
+        // Get today at 9 PM EST
+        function getToday9PM() {
             const now = new Date();
-            // Convert to EST (UTC-5)
             const estOffset = -5 * 60;
             const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
             const estNow = new Date(utc + (estOffset * 60000));
 
-            const year = estNow.getFullYear();
-            const month = estNow.getMonth();
+            const streamDate = new Date(estNow);
+            streamDate.setHours(21, 0, 0, 0);
 
-            // Check current month and next month
-            for (let m = 0; m <= 2; m++) {
-                const checkMonth = month + m;
-                const checkYear = year + Math.floor(checkMonth / 12);
-                const actualMonth = checkMonth % 12;
-
-                const thursdays = getFirstAndThirdThursday(checkYear, actualMonth);
-
-                for (const thursday of thursdays) {
-                    // Set to 9 PM
-                    const streamDate = new Date(thursday);
-                    streamDate.setHours(21, 0, 0, 0);
-
-                    // If this date is in the future (compared to EST now)
-                    if (streamDate > estNow) {
-                        // Convert back to local time for countdown
-                        const estTargetUTC = streamDate.getTime() - (estOffset * 60000);
-                        return new Date(estTargetUTC - (now.getTimezoneOffset() * 60000));
-                    }
-
-                    // Also check if we're currently in the stream window (9 PM - midnight)
-                    if (streamDate.toDateString() === estNow.toDateString() && estNow.getHours() >= 21) {
-                        const estTargetUTC = streamDate.getTime() - (estOffset * 60000);
-                        return new Date(estTargetUTC - (now.getTimezoneOffset() * 60000));
-                    }
-                }
-            }
-
-            // Fallback: shouldn't reach here
-            return new Date();
+            const estTargetUTC = streamDate.getTime() - (estOffset * 60000);
+            return new Date(estTargetUTC - (now.getTimezoneOffset() * 60000));
         }
 
-        function isStreamThursday(estDate) {
-            if (estDate.getDay() !== 4) return false;
-            const year = estDate.getFullYear();
-            const month = estDate.getMonth();
-            const thursdays = getFirstAndThirdThursday(year, month);
-            const dateStr = estDate.toDateString();
-            return thursdays.some(t => t.toDateString() === dateStr);
+        // Get next Tuesday at 9 PM EST
+        function getNextTuesday9PM() {
+            const now = new Date();
+            const estOffset = -5 * 60;
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const estNow = new Date(utc + (estOffset * 60000));
+
+            const dayOfWeek = estNow.getDay();
+            const daysUntilTuesday = (2 - dayOfWeek + 7) % 7 || 7;
+            const streamDate = new Date(estNow);
+            streamDate.setDate(streamDate.getDate() + daysUntilTuesday);
+            streamDate.setHours(21, 0, 0, 0);
+
+            const estTargetUTC = streamDate.getTime() - (estOffset * 60000);
+            return new Date(estTargetUTC - (now.getTimezoneOffset() * 60000));
         }
 
         function updateCountdown() {
             const now = new Date();
-            const target = getNextStreamDate();
+            const target = getToday9PM();
             const diff = target - now;
             const countdownEl = document.getElementById('countdown');
             const liveIndicator = document.getElementById('live-indicator');
 
-            // Check if we're within the stream window on a 1st/3rd Thursday
+            // Check if we're within the stream window (9 PM - 12 AM Eastern)
             const estOffset = -5 * 60;
             const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
             const estNow = new Date(utc + (estOffset * 60000));
             const hour = estNow.getHours();
-            const isStreamDay = isStreamThursday(estNow);
-            const isLiveTime = isStreamDay && hour >= 21 && hour < 22;
-            const isPostStreamTime = isStreamDay && hour >= 22 && hour < 24;
+            const isLiveTime = hour >= 21 && hour < 22;
+            const isPostStreamTime = hour >= 22 && hour < 24;
 
-            // Function to get next stream date string
-            function getNextStreamDateString() {
-                const futureTarget = getNextStreamDate();
+            // Function to get next Tuesday's date string
+            function getNextTuesdayDateString() {
+                const futureTarget = getNextTuesday9PM();
                 const futureEST = new Date(futureTarget.getTime() + (now.getTimezoneOffset() * 60000) + (estOffset * 60000));
                 const options = { weekday: 'long', month: 'long', day: 'numeric' };
                 return futureEST.toLocaleDateString('en-US', options);
@@ -978,7 +942,7 @@
                 document.querySelector('.live-dot').style.display = 'none';
                 document.querySelector('.live-text').textContent = 'Thanks for Watching!';
                 document.querySelector('.live-text').style.color = '#00FFA3';
-                document.querySelector('.countdown-title').textContent = 'See You Next Time!';
+                document.querySelector('.countdown-title').textContent = 'Next Stream: ' + getNextTuesdayDateString();
                 return;
             } else {
                 countdownEl.classList.remove('hidden');
