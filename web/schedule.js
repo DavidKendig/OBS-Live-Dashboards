@@ -6,7 +6,8 @@
   const names = {
     PathOfExile2LivestreamDashboard: 'Path of Exile 2', GW2LivestreamDashboard: 'Guild Wars 2',
     HitmanLivestreamDashboard: 'HITMAN', CrimsonSkiesLivestreamDashboard: 'Crimson Skies',
-    TwitchLivestreamDashboard: 'Twitch Game Night', TwitchPreShow: 'Twitch Pre Show',
+    TwitchLivestreamDashboard: 'Twitch Game Night',
+    TwitchRochesterDashboard: 'Twitch Rochester Skyline',
     BRBTavern: 'BRB Tavern (break timer)'
   };
   // A dashboard added to the folder later gets a readable name from its file.

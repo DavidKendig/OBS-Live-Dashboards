@@ -21,7 +21,10 @@ std::string utf8(const std::wstring& value) {
 Json clean(const Json& input) {
     auto mode = input.value("weather", "auto");
     if (mode != "snow" && mode != "rain" && mode != "off") mode = "auto";
+    auto background = input.value("background", "poe2");
+    if (background != "twitch" && background != "rochester" && background != "none") background = "poe2";
     return Json{
+        {"background", background}, {"head", input.value("head",true)},
         {"mirror", input.value("mirror",false)}, {"lightning", input.value("lightning",true)},
         {"weather", mode}, {"zoom", std::clamp(input.value("zoom",100),100,200)},
         {"x", std::clamp(input.value("x",0),-50,50)},
@@ -149,18 +152,22 @@ void Engine::capture(const std::wstring& id, uint64_t run) {
     bool gpu = true;
     auto since = Clock::now();
     auto lastLight = since;
+    auto lastFace = since;
     unsigned frames = 0;
     while (true) {
+        bool headOnly;
         {
             std::lock_guard lock(mutex);
             if (generation != run) return;
+            headOnly = scene["background"] == "none" && scene["head"];
         }
         if (!camera.read(bgra)) continue;
         if (!darkLens(bgra)) lastLight = Clock::now();
         std::string packet;
         try {
             if (!matte) matte = std::make_unique<Matte>(gpu);
-            packet = matte->process(bgra);
+            packet = matte->process(bgra, headOnly);
+            if (!headOnly || matte->faceFound()) lastFace = Clock::now();
         } catch (const std::exception&) {
             if (!gpu) throw;
             // Some drivers accept session creation and fail on the first Run.
@@ -174,7 +181,8 @@ void Engine::capture(const std::wstring& id, uint64_t run) {
         backend = gpu ? "DirectML" : "CPU";
         lastFrame = Clock::now();
         notice = lastFrame-lastLight > 2s ?
-            "The webcam image is very dark. Check the lens cover, privacy shutter and lighting." : "";
+            "The webcam image is very dark. Check the lens cover, privacy shutter and lighting." :
+            lastFrame-lastFace > 2s ? "No face found yet, so your whole outline is showing. Look at the camera." : "";
         image = std::make_shared<std::string>(std::move(packet));
         ++sequence;
         if (!frames) since = lastFrame;

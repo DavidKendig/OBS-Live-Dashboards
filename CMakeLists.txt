@@ -15,6 +15,7 @@ add_executable(OBSLiveDashboard WIN32
     src/engine.cpp
     src/camera.cpp
     src/matte.cpp
+    src/head.cpp
     src/stream.rc
 )
 # The icon is artwork, which some copies of the repository leave out.
@@ -45,7 +46,7 @@ target_link_libraries(OBSLiveDashboard PRIVATE
     "${WEBVIEW_NATIVE}/x64/WebView2LoaderStatic.lib"
     mfplat mfreadwrite mfuuid mf ole32 oleaut32 propsys shlwapi shell32
     windowscodecs shcore advapi32 version user32 gdi32 ws2_32 bcrypt
-    dxgi d3d12 dwmapi
+    dxgi d3d12 dwmapi windowsapp
 )
 
 # Build.ps1 installs these beside the application's web, models and licenses folders.

@@ -20,7 +20,6 @@
   <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 0 0-14-4l-3 3m0-6v6h6m-5 5a8.2 8.2 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
   <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9c.3-3.4 6.2-3.4 6 .3-.1 2.5-3 2-3 4.3m0 3v.3"/></symbol>
-  <symbol id="landscape" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></symbol>
   <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
   <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -39,7 +38,7 @@
       <use href="#blade" transform="rotate(240 32 32)"/><use href="#blade" transform="rotate(300 32 32)"/>
     </svg>OBS Live Dashboard
   </h1>
-  <div class="tabs" role="tablist" aria-label="Setup">
+  <div class="choices tabs" role="tablist" aria-label="Setup">
     <button role="tab" id="tab-prepost" aria-controls="prepost" aria-selected="true">Pre/Post Stream</button>
     <button role="tab" id="tab-livestream" aria-controls="livestream" aria-selected="false" tabindex="-1">Livestream</button>
   </div>
@@ -113,6 +112,7 @@
     <div id="screen">
       <div id="stage">
         <canvas id="weather" width="1440" height="810"></canvas>
+        <iframe id="backdrop" title="Background" tabindex="-1" scrolling="no" hidden></iframe>
         <canvas id="subject" width="1920" height="1080"></canvas>
       </div>
       <button class="icon" id="collapse" title="Exit preview (Esc)" aria-label="Exit preview"><svg><use href="#close"/></svg></button>
@@ -157,15 +157,25 @@
       </label>
     </section>
     <section>
-      <h2><svg><use href="#landscape"/></svg>Background</h2>
-      <div class="scene"><div class="thumbnail"></div><div><strong>Path of Exile 2</strong><small id="motion">Animated citadel</small></div></div>
-      <div class="choices" role="group" aria-label="Weather">
+      <h2><svg><use href="#screenIcon"/></svg>Dashboard</h2>
+      <div class="select">
+        <select id="background" aria-label="Dashboard behind the camera">
+          <option value="poe2">Path of Exile 2</option>
+          <option value="twitch">Twitch Game Night</option>
+          <option value="rochester">Twitch Rochester Skyline</option>
+          <option value="none">Transparent (no background)</option>
+        </select>
+        <svg><use href="#chevron"/></svg>
+      </div>
+      <small id="backgroundNote"></small>
+      <div class="choices" data-for="poe2" role="group" aria-label="Weather">
         <button data-mode="auto" aria-pressed="true" title="Seasonal weather">Auto</button>
         <button data-mode="rain" aria-pressed="false">Rain</button>
         <button data-mode="snow" aria-pressed="false">Snow</button>
         <button data-mode="off" aria-pressed="false" title="Pause all animation">Still</button>
       </div>
-      <label class="row switch">Lightning<input type="checkbox" id="lightning" checked></label>
+      <label class="row switch" data-for="poe2">Lightning<input type="checkbox" id="lightning" checked></label>
+      <label class="row switch" data-for="none" title="Follows your face and hides everything below your chin.">Head only<input type="checkbox" id="head" checked></label>
     </section>
     <button id="resetBtn"><svg><use href="#reset"/></svg>Reset adjustments</button>
   </aside>
@@ -178,6 +188,7 @@
   <div class="row"><h2>Connect the camera to OBS</h2><button class="icon" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
   <p>Choose <strong>Copy source URL</strong>. In OBS, add a <strong>Browser</strong> source, leave <strong>Local file</strong> unchecked and paste the URL. Set it to <strong>1920 × 1080</strong> at <strong>30 fps</strong>.</p>
   <p>Start the camera here. The connection indicator turns green when OBS is reading the feed.</p>
+  <p>To appear over a game, choose <strong>Transparent</strong> under Dashboard and place this source above the game capture in OBS.</p>
   <p>Keep this app open. You can minimize it. If OBS opened first and the scene is blank, refresh the browser source.</p>
   <p class="note">The source URL is private to this PC. It can display the video while the camera is on. Start your broadcast and control audio in OBS.</p>
 </dialog>

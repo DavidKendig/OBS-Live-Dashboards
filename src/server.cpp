@@ -291,7 +291,7 @@ void Server::test(bool camera) {
             try {
                 Matte matte(gpu);
                 for (int i=0; i<3; ++i) {
-                    auto packet = matte.process(pixels);
+                    auto packet = matte.process(pixels, i > 0);
                     check(packet.size()>maskBytes && packet.substr(maskBytes,2)=="\xff\xd8", "JPEG encoding failed.");
                 }
                 log << (gpu ? "DirectML" : "CPU") << " and recurrent model passed." << std::endl;

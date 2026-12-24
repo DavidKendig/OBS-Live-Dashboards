@@ -18,10 +18,10 @@ button:disabled,select:disabled,input:disabled {opacity:.48;cursor:default}
 :focus-visible {outline:2px solid var(--mint);outline-offset:3px}
 svg {width:18px;height:18px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
 .symbols {position:absolute; width:0; height:0}
-.inline, .row, header, h1, h2, .status, .scene {display:flex;align-items:center}
+.inline, .row, header, h1, h2, .status {display:flex;align-items:center}
 .row, header {justify-content:space-between}
 .inline {gap:15px}
-header {padding:0 var(--gutter);height:78px; flex-shrink:0; border-bottom:1px solid #242a31; background:#11151a}
+header {padding:0 var(--gutter);height:50px; flex-shrink:0; border-bottom:1px solid #242a31; background:#11151a}
 h1,h2 {margin:0;line-height:1.25; font-weight:620}
 h1 {gap:10px;font-size:21px;letter-spacing:-.8px}
 h2 {gap:10px;font-size:16px;letter-spacing:-.25px}
@@ -51,6 +51,8 @@ main {
 #format {font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 b {color:#727e8a;font-weight:600;margin:0 5px}
 #stage {border-radius:12px;box-shadow:0 0 0 1px #ffffff14;}
+/* The checkerboard marks what OBS will see through. */
+#stage[data-background=none] {background:repeating-conic-gradient(#1b2028 0 25%,#262c36 0 50%) 0 0/32px 32px}
 #collapse {display:none}
 #screen.large {position:fixed;z-index:2;inset:0;background:#000;display:grid;place-items:center}
 #screen.large #stage {width:min(100vw,177.777778vh);border-radius:0}
@@ -72,6 +74,8 @@ aside > section, aside > form {padding:21px clamp(18px,1.75vw,26px); display:fle
 aside > section + section {border-top:1px solid var(--border); border-bottom:1px solid var(--border)}
 aside h2 {color:var(--bright)}
 aside > section:first-child > .row:first-child {height:20px}
+#livestream aside > section {gap:16px}
+#backgroundNote {margin:-8px 0 0}
 .select {position:relative}
 .select svg {position:absolute;right:11px;top:10px;pointer-events:none;color:var(--muted)}
 select {appearance:none;width:100%;padding:0 34px 0 13px; text-overflow:ellipsis; font-size:13px; color:var(--bright)}
@@ -86,14 +90,11 @@ input[type=range] {appearance:none;width:100%;display:block;height:15px;margin:7
 input[type=range]::-webkit-slider-runnable-track {height:4px;background:linear-gradient(90deg,var(--mint) var(--progress,0%), #373e49 var(--progress,0%));border-radius:4px}
 input[type=range]::-webkit-slider-thumb {appearance:none;width:13px;height:13px;border-radius:50%; background:var(--mint);margin-top:-4.5px;box-shadow:0 0 0 2px #161a20}
 input[type=range]:hover::-webkit-slider-thumb {box-shadow:0 0 0 5px #68ebc025}
-.scene {gap:13px}
-.thumbnail {width:82px;aspect-ratio:16/9;border-radius:6px;background:url(/citadel.webp) center / cover;box-shadow:inset 0 0 0 1px #ffffff20}
-.scene strong {font-weight:600;color:var(--bright)}
 small {display:block;color:var(--muted);font-size:12px;margin-top:3px}
 .choices {display:grid;grid-template-columns:repeat(4,1fr);padding:4px;background:var(--bg);border:1px solid #293038;border-radius:9px;gap:3px}
 .choices button {height:30px;color:var(--muted);border-radius:6px;font-size:13px}
 .choices button:hover {color:var(--bright)}
-.choices button[aria-pressed=true] {background:#203c37;color:var(--mint)}
+.choices button:is([aria-pressed=true],[aria-selected=true]) {background:#203c37;color:var(--mint)}
 #resetBtn {height:50px;color:var(--muted);width:100%;font-size:13px}
 #resetBtn svg,footer svg {width:16px;height:16px}
 footer {font-size:12px;color:#909ba9; padding:20px var(--gutter); margin-top:auto}
@@ -106,11 +107,9 @@ dialog > .inline {margin-bottom:18px;gap:10px}
 /* Equal side columns keep the tabs in place when the camera button appears. */
 header {display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:16px}
 header > :last-child {justify-self:end}
-.tabs {display:flex;gap:4px;align-self:stretch}
-.tabs button {padding:0 16px;color:var(--muted);border-radius:0;border-bottom:2px solid transparent;border-top:2px solid transparent}
-.tabs button:hover {color:var(--bright)}
-.tabs button[aria-selected=true] {color:var(--bright);border-bottom-color:var(--mint)}
-.tabs button:focus-visible {outline-offset:-4px}
+.tabs {grid-template-columns:repeat(2,1fr)}
+.tabs button {height:28px;padding:0 16px}
+header .primary {height:34px}
 .phases {grid-template-columns:repeat(3,auto);margin:-4px 0}
 .phases button {height:26px;padding:0 13px}
 #dashboardStage {position:relative;overflow:hidden;aspect-ratio:16/9;background:#070c13;border-radius:12px;box-shadow:0 0 0 1px #ffffff14}
@@ -135,7 +134,6 @@ dialog p {line-height:1.68}
 dialog .note {border-top:1px solid #363b42;padding-top:13px;font-size:13px;color:var(--muted)}
 dialog::backdrop {background:#020406bd}
 @media(max-height:760px),(max-width:1050px) {
-  header {height:64px}
   main {padding-top:17px}
   aside > section, aside > form {gap:13px;padding-block:17px}
   #resetBtn {height:42px}

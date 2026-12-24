@@ -3,6 +3,7 @@
 'use strict';
 // Shared between the local preview and the clean, read-only OBS page.
 (() => {
+  const stage = document.getElementById('stage'), backdrop = document.getElementById('backdrop');
   const subject = document.getElementById('subject');
   const output = subject.getContext('2d');
   const mask = document.createElement('canvas');
@@ -18,9 +19,19 @@
     output.clearRect(0,0,subject.width,subject.height);
     lastFrameTime = 0;
   }
+  // The Path of Exile 2 artwork is built in. The others are dashboard pages without their text.
+  const pages = {twitch:'TwitchLivestreamDashboard.html', rochester:'TwitchRochesterDashboard.html'};
+  function setBackground(name) {
+    if (stage.dataset.background === name || !stage.dataset.pages) return;
+    stage.dataset.background = name;
+    document.getElementById('weather').hidden = name !== 'poe2';
+    backdrop.hidden = !pages[name];
+    backdrop.src = pages[name] ? stage.dataset.pages + pages[name] + '?backdrop' : 'about:blank';
+  }
   function apply(settings) {
-    const {mirror,zoom,x,y,weather,lightning} = settings;
-    window.setWeather(weather,lightning);
+    const {mirror,zoom,x,y,weather,lightning,background} = settings;
+    setBackground(background);
+    window.setWeather(background === 'poe2' ? weather : 'off',lightning);
     const scale = zoom / 100;
     subject.style.transform = 'translate(' + x + '%,' + -y + '%) scale(' + (mirror ? -scale : scale) + ',' + scale + ')';
     if (edge !== settings.edge) {

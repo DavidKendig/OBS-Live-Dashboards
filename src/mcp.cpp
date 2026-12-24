@@ -28,9 +28,10 @@ const Json& tools() {
         };
         const Json none = object(Json::object());
         const Json flag{{"type","boolean"}};
-        Json mirror = flag, lightning = flag;
+        Json mirror = flag, lightning = flag, head = flag;
         mirror["description"] = "Mirror the person.";
-        lightning["description"] = "Occasional lightning in the backdrop.";
+        lightning["description"] = "Occasional lightning in the Path of Exile 2 backdrop.";
+        head["description"] = "With the none background, show only the head instead of the whole person.";
         return Json::array({
             tool("get_status", "Get status", "Read the stream schedule and its current phase, plus the webcam state, "
                  "available cameras and picture adjustments.", none, true),
@@ -51,14 +52,17 @@ const Json& tools() {
             }), false),
             tool("stop_camera", "Stop camera", "Turn off the webcam and remove the person from the OBS output.", none, false),
             tool("refresh_cameras", "Refresh cameras", "Look for connected webcams again. This stops an active camera.", none, false),
-            tool("adjust_camera", "Adjust camera", "Change the picture. Omitted settings stay as they are.", object({
+            tool("adjust_camera", "Adjust camera", "Change the picture and what is behind the person. Omitted settings stay as they are.", object({
                 {"x", range(-50,50,"Horizontal position of the person in percent. Negative is left, 0 is centered.")},
                 {"y", range(-50,50,"Vertical position of the person in percent. Negative is down, 0 is centered.")},
                 {"zoom", range(100,200,"Size of the person in percent.")},
                 {"edge", range(0,45,"Edge cleanup. Higher removes more faint areas around the person.")},
-                {"mirror", mirror}, {"lightning", lightning},
+                {"background", {{"type","string"}, {"enum",{"poe2","twitch","rochester","none"}},
+                    {"description","Artwork behind the person: Path of Exile 2, Twitch Game Night, Twitch Rochester Skyline, "
+                     "or none for a transparent feed that shows only the person over other OBS sources."}}},
+                {"head", head}, {"mirror", mirror}, {"lightning", lightning},
                 {"weather", {{"type","string"}, {"enum",{"auto","rain","snow","off"}},
-                    {"description","Backdrop weather. Auto is seasonal and off is a still image."}}}
+                    {"description","Weather in the Path of Exile 2 backdrop. Auto is seasonal and off is a still image."}}}
             }), false)
         });
     }();

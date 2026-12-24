@@ -5,11 +5,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Swamp Dog Games | Twitch Pre Show</title>
+<title>Swamp Dog Games | Twitch Rochester Skyline</title>
 <script>
-  // Times come from StreamSchedule.txt. These options only affect Game Night.
+  // Times come from StreamSchedule.txt. These options only affect this page.
   const ANIMATE_CITY = true;
   const SHOW_QR = true;
+  // The Livestream tab adds ?backdrop to show the artwork alone behind the camera.
+  const BACKDROP = new URLSearchParams(location.search).has('backdrop');
+  document.documentElement.classList.toggle('backdrop', BACKDROP);
 </script>
 <style>
   * { margin: 0; box-sizing: border-box; }
@@ -31,25 +34,21 @@
     text-align: center;
     overflow: hidden;
   }
-  [hidden] { display: none !important; }
+  [hidden], .backdrop :is(main, .scrim, .mobile-qr) { display: none !important; }
   a { text-decoration: none; color: inherit; }
   a:hover, a:focus-visible { color: var(--mint); }
   a:focus-visible { outline: 2px solid var(--mint); outline-offset: .7rem; }
-  #arcade, #city, .scrim {
+  #city, .scrim {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
   }
-  #arcade { background: center / cover no-repeat; z-index: -4; }
   #city { object-fit: cover; z-index: -3; }
   .scrim {
     z-index: -2;
-    background:
-      radial-gradient(ellipse 69rem 33rem at 50% 64%, #050621c9 7%, #09042288 57%, transparent 98%),
-      linear-gradient(transparent 72%, #06062063 83%, #040417ed 97%, #06051a 100%),
-      radial-gradient(ellipse at center, transparent 65%, #06021a75 100%);
+    background: radial-gradient(ellipse 58rem 9rem at 50% 82.8%, #0c0538c0, transparent 72%), radial-gradient(ellipse 48rem 4.6rem at 50% 57%, #0c0538d0, transparent 74%), linear-gradient(#0a042b80, transparent 15%);
   }
   main {
     position: relative;
@@ -60,55 +59,39 @@
     align-items: center;
     text-transform: uppercase;
   }
+  /* The controller floats in front of the sun, directly above the timer. */
   .crest {
-    position: relative;
-    width: 100%;
-    display: flex;
-    height: 29.5rem;
-    align-items: center;
-    justify-content: center;
-    gap: 3rem;
-    padding-top: 1.65rem;
-  }
-  .emblem {
-    position: relative;
-    width: 26.5rem;
-    height: 26.5rem;
-    isolation: isolate;
-    background: radial-gradient(ellipse, #6139ffc2, #7839ff66 52%, transparent 71%);
-  }
-  #dog {
     position: absolute;
-    inset: .4rem;
-    background: center / contain no-repeat;
-    filter: drop-shadow(0 .5rem .35rem #040118c9);
+    top: 14.6rem;
+    left: 50%;
+    width: 40rem;
+    height: 36rem;
+    margin-left: -20rem;
+    display: grid;
+    place-items: center;
   }
-  .orbit {
-    position: absolute;
-    width: 113%;
-    height: 113%;
-    left: -6.5%;
-    top: -6.5%;
-    animation: revolve 31s linear infinite;
+  .controller {
+    font: 30rem/1 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+    text-shadow: none;
+    filter: drop-shadow(0 0 .35rem #fff) drop-shadow(0 0 1.5rem #ff4fc3) drop-shadow(0 1.2rem 1.6rem #1b0540cc);
+    animation: hover 5s ease-in-out infinite;
   }
-  .orbit .ticks {
-    stroke: #c49cfa;
-    transform-origin: center;
-    animation: revolve 48s linear reverse infinite;
+  .launch .controller { animation: hover 5s ease-in-out infinite, thump 1s ease-out infinite; }
+  @keyframes hover {
+    0%, 100% { transform: translateY(.7rem) rotate(-5deg); }
+    50% { transform: translateY(-1rem) rotate(5deg); }
   }
+  @keyframes thump { 0% { scale: 1.09; } 45% { scale: 1; } }
   .launch-ring {
     position: absolute;
-    inset: -6.5%;
-    width: 113%;
-    height: 113%;
+    width: 36rem;
+    height: 36rem;
     transform: rotate(-90deg);
     filter: drop-shadow(0 0 .55rem #38f7e5);
     opacity: 0;
     transition: opacity .35s;
   }
   .launch-ring circle { transition: stroke-dashoffset .48s ease-out; }
-  .orbit { transition: opacity .35s; }
-  .launch .orbit { opacity: .35; }
   .launch .launch-ring { opacity: 1; }
   .launch .rail {
     height: .64rem;
@@ -116,53 +99,9 @@
   }
   .launch .glass { box-shadow: inset 0 0 4.2rem #4cfbdd36; }
   .launch #seconds { text-shadow: 0 0 2.5rem #33ffe694; }
-  @keyframes revolve { to { transform: rotate(1turn); } }
-  .eyes {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 11% 4.7% at 35.2% 45.3%, #bbfffdcc, #15ffde66 38%, transparent),
-      radial-gradient(ellipse 11% 4.7% at 64.8% 45.3%, #bbfffdcc, #15ffde66 38%, transparent);
-    mix-blend-mode: screen;
-    animation: charge 5.7s ease-in-out infinite;
-  }
-  @keyframes charge { 0%, 64%, 100% { opacity: .17; } 78% { opacity: .87; } }
-  .meter {
-    display: flex;
-    align-items: center;
-    gap: .48rem;
-    height: 9rem;
-    color: var(--mint);
-    direction: ltr;
-    position: relative;
-    filter: drop-shadow(0 0 .7rem currentColor);
-    mask-image: linear-gradient(to right, black, #000b 58%, transparent);
-  }
-  .meter::before {
-    content: "";
-    position: absolute;
-    height: .16rem;
-    width: 100%;
-    top: 50%;
-    background: currentColor;
-    opacity: .6;
-  }
-  .meter i {
-    width: .44rem;
-    height: var(--height);
-    background: currentColor;
-    animation: spectrum var(--speed) ease-in-out var(--delay) infinite;
-  }
-  .meter.left { transform: scaleX(-1); color: #bc76ff; }
-  @keyframes spectrum {
-    0%,100% { transform: scaleY(.68); }
-    18% { transform: scaleY(.27); }
-    41% { transform: scaleY(1); }
-    64% { transform: scaleY(.13); }
-    78% { transform: scaleY(.48); }
-  }
   h1 {
-    font: 900 8.4rem/1.15 Orbitron, "Arial Black", sans-serif;
+    margin-top: 2.7rem;
+    font: 900 7.4rem/1.15 Orbitron, "Arial Black", sans-serif;
     transform: skewX(-10deg);
     letter-spacing: -.047em;
     white-space: nowrap;
@@ -185,11 +124,12 @@
     justify-content: center;
     align-items: center;
     gap: 2.55rem;
-    margin: 1.7rem 0 2.1rem;
+    position: absolute;
+    top: 59.6rem;
     color: #ded5ff;
     text-shadow: 0 0 1.7rem #9852ff, 0 .2rem .35rem #080518;
   }
-  h2 { font: 700 3.15rem/1.35 Rajdhani,sans-serif; letter-spacing: .26em; padding-left: .26em; }
+  h2 { font: 700 3.05rem/1.35 Rajdhani,sans-serif; letter-spacing: .26em; padding-left: .26em; }
   .arrows { display: flex; align-items: center; gap: .07rem; }
   .arrows i {
     width: 1.6rem;
@@ -206,9 +146,10 @@
 
   /* One continuous illuminated display with chamfered corners. */
   .housing {
-    position: relative;
-    width: 106rem;
-    height: 24.9rem;
+    position: absolute;
+    top: 64.6rem;
+    width: 94rem;
+    height: 21.4rem;
     filter: drop-shadow(0 .6rem 2rem #0a052bd4);
     --corners: polygon(3rem 0, calc(100% - 3rem) 0, 100% 3rem, 100% calc(100% - 3rem),
                         calc(100% - 3rem) 100%, 3rem 100%, 0 calc(100% - 3rem), 0 3rem);
@@ -242,7 +183,7 @@
     background:
       linear-gradient(107deg, #371c685e, transparent 40% 60%, #1a786830),
       repeating-linear-gradient(0deg, #b492ff07 0, #b492ff07 .11rem, transparent .16rem, transparent .54rem),
-      #0a0924;
+      #0a0726e6;
     box-shadow: inset 0 .25rem 2.8rem #8841e229;
   }
   .glass::after {
@@ -262,12 +203,12 @@
     justify-content: center;
     padding-bottom: .75rem;
   }
-  .unit { width: 21rem; }
+  .unit { width: 18.6rem; }
   .countdown-value {
     display: flex;
     justify-content: center;
-    font: 800 12.5rem/1.05 Orbitron, sans-serif;
-    height: 13.4rem;
+    font: 800 10.6rem/1.05 Orbitron, sans-serif;
+    height: 11.3rem;
     color: #fcfbff;
     text-shadow: 0 0 2rem #a270ff6e;
     transform: scaleX(.93);
@@ -281,7 +222,7 @@
   .unit small {
     display: block;
     color: #cfbffa;
-    font-size: 2.25rem;
+    font-size: 2.05rem;
     line-height: 1.2;
     letter-spacing: .25em;
     margin-top: .82rem;
@@ -290,7 +231,7 @@
   .unit:last-child small { color: #91ffe8; }
   .colon {
     width: 4.12rem;
-    height: 13.4rem;
+    height: 11.3rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -348,8 +289,9 @@
     display: flex;
     align-items: center;
     gap: 2.4rem;
-    margin-top: 3.7rem;
-    font-size: 3.3rem;
+    position: absolute;
+    top: 87.2rem;
+    font-size: 3rem;
     letter-spacing: .065em;
     line-height: 1.25;
     color: #f9f7ff;
@@ -364,7 +306,8 @@
     color: #dbccff;
     line-height: 1.45;
     text-shadow: 0 0 .95rem #050314, 0 .2rem .25rem #020213;
-    margin-top: 1rem;
+    position: absolute;
+    top: 91.3rem;
   }
   footer {
     width: 100%;
@@ -395,7 +338,7 @@
   .follow {
     display: inline-block;
     color: #bcafe0;
-    margin-top: 2.65rem;
+    margin-top: 1.3rem;
     font: 700 1.73rem/1.25 Rajdhani, sans-serif;
     letter-spacing: .15em;
   }
@@ -411,22 +354,29 @@
     box-shadow: 0 0 0 .15rem #9764f8, 0 0 2.2rem #7e33fe45;
     border-radius: .7rem;
     font: 700 1.42rem/1.2 Rajdhani, sans-serif;
-    letter-spacing: .12em;
+    letter-spacing: .02em;
+    white-space: nowrap;
   }
   .mobile-qr svg { width: 100%; display: block; margin-bottom: .7rem; }
   @media (max-aspect-ratio: 7/5), (max-width: 760px) { .mobile-qr { display: none; } }
   @media (max-aspect-ratio: 4/3) {
     html { font-size: min(.83vh,.829vw); }
     main { height: 116rem; }
-    .crest { height: 34rem; }
+    /* Narrow windows stack the pieces in order. */
+    .crest, .status, .housing, .schedule, .stream-info { position: relative; top: auto; left: auto; margin-left: 0; }
+    h1 { order: -1; }
+    .status { background: radial-gradient(closest-side, #0c0538e0 40%, transparent); }
+    .crest { height: 36rem; }
+    .schedule { margin-top: 2.5rem; }
+    .stream-info { margin-top: 1rem; }
+    .scrim { background: linear-gradient(#0a042b66, transparent 30%, transparent 45%, #0c0538d0 72%); }
     nav { font-size: 2.05rem; gap: 3rem; }
     .status { margin: 2.85rem 0; }
   }
   @media (max-aspect-ratio: 9/10) {
     html { font-size: min(.64vh,.858vw); }
     main { height: 149rem; }
-    .crest { height: 40rem; gap: 4rem; }
-    .emblem { width: 33rem; height: 33rem; }
+    .crest { height: 42rem; }
     h1 { font-size: 8rem; }
     h2 { font-size: 3.75rem; }
     .status { margin: 4rem 0; }
@@ -443,7 +393,7 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
-<!-- Original city and headset dog artwork for Swamp Dog Games.
+<!-- Original skyline artwork for Swamp Dog Games.
 Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: "Orbitron"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -644,31 +594,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     font-weight: 700;
     font-display: swap;
   }
-  #arcade { background-image: url("assets/arcade.webp"); }
-  #dog { background-image: url("assets/swamp-dog.webp"); }
 </style>
 </head>
 <body>
-<div id="arcade" aria-hidden="true"></div>
-<canvas id="city" width="1672" height="941" aria-hidden="true"></canvas>
+<canvas id="city" width="1920" height="1080" aria-hidden="true"></canvas>
 <div class="scrim" aria-hidden="true"></div>
 <main>
   <div class="crest" aria-hidden="true">
-    <div class="meter left"></div>
-    <div class="emblem">
-      <svg class="orbit" viewBox="-150 -150 300 300" fill="none">
-        <circle r="129" stroke="#a074ff" stroke-width="1.6" opacity=".42"/>
-        <circle class="ticks" r="135" stroke-width="4" pathLength="100" stroke-dasharray=".2 .8" opacity=".62"/>
-        <circle r="141" stroke="#b66eff" stroke-width="2" pathLength="100" stroke-dasharray="17 4 2 27"/>
-        <circle r="141" stroke="#5fffdc" stroke-width="2" pathLength="100" stroke-dasharray="12 2 1 35" stroke-dashoffset="-26"/>
-      </svg>
-      <svg class="launch-ring" viewBox="-150 -150 300 300" fill="none" aria-hidden="true">
-        <circle r="141" stroke="#24174d" stroke-width="5"/>
-        <circle id="launch-progress" pathLength="100" r="141" stroke="#62ffdf" stroke-linecap="round" stroke-width="4" stroke-dasharray="100" stroke-dashoffset="0"/>
-      </svg>
-      <div id="dog"><div class="eyes"></div></div>
-    </div>
-    <div class="meter"></div>
+    <svg class="launch-ring" viewBox="-150 -150 300 300" fill="none">
+      <circle r="141" stroke="#24174d" stroke-width="5"/>
+      <circle id="launch-progress" pathLength="100" r="141" stroke="#62ffdf" stroke-linecap="round" stroke-width="4" stroke-dasharray="100" stroke-dashoffset="0"/>
+    </svg>
+    <div class="controller">🎮</div>
   </div>
   <h1><span>Swamp Dog</span> <span>Games</span></h1>
   <div class="status">
@@ -723,7 +660,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </main>
 <a class="mobile-qr" href="https://twitchlive.swampdoggames.com" target="_blank" rel="noopener" hidden>
   <svg aria-hidden="true" viewBox="0 0 37 37" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fbfaff"/><path fill="#18093c" d="M4 4h1v1h-1ZM5 4h1v1h-1ZM6 4h1v1h-1ZM7 4h1v1h-1ZM8 4h1v1h-1ZM9 4h1v1h-1ZM10 4h1v1h-1ZM12 4h1v1h-1ZM13 4h1v1h-1ZM16 4h1v1h-1ZM18 4h1v1h-1ZM21 4h1v1h-1ZM22 4h1v1h-1ZM26 4h1v1h-1ZM27 4h1v1h-1ZM28 4h1v1h-1ZM29 4h1v1h-1ZM30 4h1v1h-1ZM31 4h1v1h-1ZM32 4h1v1h-1ZM4 5h1v1h-1ZM10 5h1v1h-1ZM13 5h1v1h-1ZM14 5h1v1h-1ZM15 5h1v1h-1ZM20 5h1v1h-1ZM23 5h1v1h-1ZM26 5h1v1h-1ZM32 5h1v1h-1ZM4 6h1v1h-1ZM6 6h1v1h-1ZM7 6h1v1h-1ZM8 6h1v1h-1ZM10 6h1v1h-1ZM14 6h1v1h-1ZM15 6h1v1h-1ZM16 6h1v1h-1ZM17 6h1v1h-1ZM19 6h1v1h-1ZM21 6h1v1h-1ZM22 6h1v1h-1ZM26 6h1v1h-1ZM28 6h1v1h-1ZM29 6h1v1h-1ZM30 6h1v1h-1ZM32 6h1v1h-1ZM4 7h1v1h-1ZM6 7h1v1h-1ZM7 7h1v1h-1ZM8 7h1v1h-1ZM10 7h1v1h-1ZM12 7h1v1h-1ZM13 7h1v1h-1ZM18 7h1v1h-1ZM20 7h1v1h-1ZM22 7h1v1h-1ZM26 7h1v1h-1ZM28 7h1v1h-1ZM29 7h1v1h-1ZM30 7h1v1h-1ZM32 7h1v1h-1ZM4 8h1v1h-1ZM6 8h1v1h-1ZM7 8h1v1h-1ZM8 8h1v1h-1ZM10 8h1v1h-1ZM12 8h1v1h-1ZM15 8h1v1h-1ZM17 8h1v1h-1ZM18 8h1v1h-1ZM19 8h1v1h-1ZM20 8h1v1h-1ZM26 8h1v1h-1ZM28 8h1v1h-1ZM29 8h1v1h-1ZM30 8h1v1h-1ZM32 8h1v1h-1ZM4 9h1v1h-1ZM10 9h1v1h-1ZM12 9h1v1h-1ZM14 9h1v1h-1ZM15 9h1v1h-1ZM17 9h1v1h-1ZM18 9h1v1h-1ZM20 9h1v1h-1ZM22 9h1v1h-1ZM23 9h1v1h-1ZM26 9h1v1h-1ZM32 9h1v1h-1ZM4 10h1v1h-1ZM5 10h1v1h-1ZM6 10h1v1h-1ZM7 10h1v1h-1ZM8 10h1v1h-1ZM9 10h1v1h-1ZM10 10h1v1h-1ZM12 10h1v1h-1ZM14 10h1v1h-1ZM16 10h1v1h-1ZM18 10h1v1h-1ZM20 10h1v1h-1ZM22 10h1v1h-1ZM24 10h1v1h-1ZM26 10h1v1h-1ZM27 10h1v1h-1ZM28 10h1v1h-1ZM29 10h1v1h-1ZM30 10h1v1h-1ZM31 10h1v1h-1ZM32 10h1v1h-1ZM12 11h1v1h-1ZM13 11h1v1h-1ZM14 11h1v1h-1ZM18 11h1v1h-1ZM21 11h1v1h-1ZM23 11h1v1h-1ZM24 11h1v1h-1ZM4 12h1v1h-1ZM8 12h1v1h-1ZM10 12h1v1h-1ZM11 12h1v1h-1ZM12 12h1v1h-1ZM14 12h1v1h-1ZM17 12h1v1h-1ZM18 12h1v1h-1ZM19 12h1v1h-1ZM21 12h1v1h-1ZM23 12h1v1h-1ZM25 12h1v1h-1ZM26 12h1v1h-1ZM27 12h1v1h-1ZM28 12h1v1h-1ZM29 12h1v1h-1ZM32 12h1v1h-1ZM4 13h1v1h-1ZM5 13h1v1h-1ZM8 13h1v1h-1ZM15 13h1v1h-1ZM16 13h1v1h-1ZM19 13h1v1h-1ZM20 13h1v1h-1ZM22 13h1v1h-1ZM26 13h1v1h-1ZM27 13h1v1h-1ZM28 13h1v1h-1ZM29 13h1v1h-1ZM30 13h1v1h-1ZM31 13h1v1h-1ZM32 13h1v1h-1ZM5 14h1v1h-1ZM6 14h1v1h-1ZM10 14h1v1h-1ZM15 14h1v1h-1ZM17 14h1v1h-1ZM18 14h1v1h-1ZM19 14h1v1h-1ZM21 14h1v1h-1ZM22 14h1v1h-1ZM24 14h1v1h-1ZM25 14h1v1h-1ZM26 14h1v1h-1ZM27 14h1v1h-1ZM32 14h1v1h-1ZM4 15h1v1h-1ZM5 15h1v1h-1ZM7 15h1v1h-1ZM8 15h1v1h-1ZM11 15h1v1h-1ZM12 15h1v1h-1ZM13 15h1v1h-1ZM14 15h1v1h-1ZM15 15h1v1h-1ZM16 15h1v1h-1ZM17 15h1v1h-1ZM20 15h1v1h-1ZM21 15h1v1h-1ZM23 15h1v1h-1ZM29 15h1v1h-1ZM31 15h1v1h-1ZM32 15h1v1h-1ZM5 16h1v1h-1ZM6 16h1v1h-1ZM7 16h1v1h-1ZM8 16h1v1h-1ZM9 16h1v1h-1ZM10 16h1v1h-1ZM13 16h1v1h-1ZM15 16h1v1h-1ZM17 16h1v1h-1ZM21 16h1v1h-1ZM23 16h1v1h-1ZM25 16h1v1h-1ZM27 16h1v1h-1ZM31 16h1v1h-1ZM4 17h1v1h-1ZM5 17h1v1h-1ZM7 17h1v1h-1ZM12 17h1v1h-1ZM13 17h1v1h-1ZM15 17h1v1h-1ZM17 17h1v1h-1ZM18 17h1v1h-1ZM19 17h1v1h-1ZM20 17h1v1h-1ZM21 17h1v1h-1ZM22 17h1v1h-1ZM26 17h1v1h-1ZM27 17h1v1h-1ZM28 17h1v1h-1ZM29 17h1v1h-1ZM30 17h1v1h-1ZM31 17h1v1h-1ZM32 17h1v1h-1ZM4 18h1v1h-1ZM8 18h1v1h-1ZM9 18h1v1h-1ZM10 18h1v1h-1ZM13 18h1v1h-1ZM14 18h1v1h-1ZM16 18h1v1h-1ZM19 18h1v1h-1ZM20 18h1v1h-1ZM22 18h1v1h-1ZM25 18h1v1h-1ZM29 18h1v1h-1ZM30 18h1v1h-1ZM32 18h1v1h-1ZM4 19h1v1h-1ZM5 19h1v1h-1ZM6 19h1v1h-1ZM7 19h1v1h-1ZM13 19h1v1h-1ZM15 19h1v1h-1ZM18 19h1v1h-1ZM21 19h1v1h-1ZM22 19h1v1h-1ZM23 19h1v1h-1ZM24 19h1v1h-1ZM25 19h1v1h-1ZM26 19h1v1h-1ZM27 19h1v1h-1ZM28 19h1v1h-1ZM31 19h1v1h-1ZM32 19h1v1h-1ZM4 20h1v1h-1ZM10 20h1v1h-1ZM11 20h1v1h-1ZM12 20h1v1h-1ZM15 20h1v1h-1ZM17 20h1v1h-1ZM18 20h1v1h-1ZM19 20h1v1h-1ZM21 20h1v1h-1ZM24 20h1v1h-1ZM25 20h1v1h-1ZM31 20h1v1h-1ZM4 21h1v1h-1ZM6 21h1v1h-1ZM8 21h1v1h-1ZM9 21h1v1h-1ZM11 21h1v1h-1ZM12 21h1v1h-1ZM19 21h1v1h-1ZM22 21h1v1h-1ZM24 21h1v1h-1ZM26 21h1v1h-1ZM27 21h1v1h-1ZM28 21h1v1h-1ZM29 21h1v1h-1ZM31 21h1v1h-1ZM32 21h1v1h-1ZM6 22h1v1h-1ZM8 22h1v1h-1ZM10 22h1v1h-1ZM14 22h1v1h-1ZM17 22h1v1h-1ZM18 22h1v1h-1ZM19 22h1v1h-1ZM22 22h1v1h-1ZM24 22h1v1h-1ZM28 22h1v1h-1ZM30 22h1v1h-1ZM32 22h1v1h-1ZM7 23h1v1h-1ZM8 23h1v1h-1ZM9 23h1v1h-1ZM13 23h1v1h-1ZM14 23h1v1h-1ZM15 23h1v1h-1ZM17 23h1v1h-1ZM20 23h1v1h-1ZM21 23h1v1h-1ZM22 23h1v1h-1ZM24 23h1v1h-1ZM25 23h1v1h-1ZM26 23h1v1h-1ZM31 23h1v1h-1ZM32 23h1v1h-1ZM4 24h1v1h-1ZM5 24h1v1h-1ZM6 24h1v1h-1ZM8 24h1v1h-1ZM9 24h1v1h-1ZM10 24h1v1h-1ZM11 24h1v1h-1ZM12 24h1v1h-1ZM17 24h1v1h-1ZM20 24h1v1h-1ZM21 24h1v1h-1ZM23 24h1v1h-1ZM24 24h1v1h-1ZM25 24h1v1h-1ZM26 24h1v1h-1ZM27 24h1v1h-1ZM28 24h1v1h-1ZM29 24h1v1h-1ZM32 24h1v1h-1ZM12 25h1v1h-1ZM14 25h1v1h-1ZM17 25h1v1h-1ZM18 25h1v1h-1ZM19 25h1v1h-1ZM20 25h1v1h-1ZM22 25h1v1h-1ZM23 25h1v1h-1ZM24 25h1v1h-1ZM28 25h1v1h-1ZM32 25h1v1h-1ZM4 26h1v1h-1ZM5 26h1v1h-1ZM6 26h1v1h-1ZM7 26h1v1h-1ZM8 26h1v1h-1ZM9 26h1v1h-1ZM10 26h1v1h-1ZM12 26h1v1h-1ZM13 26h1v1h-1ZM15 26h1v1h-1ZM16 26h1v1h-1ZM19 26h1v1h-1ZM22 26h1v1h-1ZM23 26h1v1h-1ZM24 26h1v1h-1ZM26 26h1v1h-1ZM28 26h1v1h-1ZM29 26h1v1h-1ZM30 26h1v1h-1ZM32 26h1v1h-1ZM4 27h1v1h-1ZM10 27h1v1h-1ZM14 27h1v1h-1ZM15 27h1v1h-1ZM16 27h1v1h-1ZM18 27h1v1h-1ZM19 27h1v1h-1ZM21 27h1v1h-1ZM22 27h1v1h-1ZM23 27h1v1h-1ZM24 27h1v1h-1ZM28 27h1v1h-1ZM31 27h1v1h-1ZM32 27h1v1h-1ZM4 28h1v1h-1ZM6 28h1v1h-1ZM7 28h1v1h-1ZM8 28h1v1h-1ZM10 28h1v1h-1ZM12 28h1v1h-1ZM14 28h1v1h-1ZM15 28h1v1h-1ZM17 28h1v1h-1ZM18 28h1v1h-1ZM21 28h1v1h-1ZM23 28h1v1h-1ZM24 28h1v1h-1ZM25 28h1v1h-1ZM26 28h1v1h-1ZM27 28h1v1h-1ZM28 28h1v1h-1ZM29 28h1v1h-1ZM31 28h1v1h-1ZM4 29h1v1h-1ZM6 29h1v1h-1ZM7 29h1v1h-1ZM8 29h1v1h-1ZM10 29h1v1h-1ZM16 29h1v1h-1ZM19 29h1v1h-1ZM20 29h1v1h-1ZM22 29h1v1h-1ZM23 29h1v1h-1ZM25 29h1v1h-1ZM27 29h1v1h-1ZM32 29h1v1h-1ZM4 30h1v1h-1ZM6 30h1v1h-1ZM7 30h1v1h-1ZM8 30h1v1h-1ZM10 30h1v1h-1ZM14 30h1v1h-1ZM15 30h1v1h-1ZM16 30h1v1h-1ZM17 30h1v1h-1ZM19 30h1v1h-1ZM21 30h1v1h-1ZM23 30h1v1h-1ZM25 30h1v1h-1ZM29 30h1v1h-1ZM30 30h1v1h-1ZM31 30h1v1h-1ZM32 30h1v1h-1ZM4 31h1v1h-1ZM10 31h1v1h-1ZM13 31h1v1h-1ZM15 31h1v1h-1ZM18 31h1v1h-1ZM19 31h1v1h-1ZM21 31h1v1h-1ZM22 31h1v1h-1ZM23 31h1v1h-1ZM24 31h1v1h-1ZM25 31h1v1h-1ZM27 31h1v1h-1ZM29 31h1v1h-1ZM31 31h1v1h-1ZM32 31h1v1h-1ZM4 32h1v1h-1ZM5 32h1v1h-1ZM6 32h1v1h-1ZM7 32h1v1h-1ZM8 32h1v1h-1ZM9 32h1v1h-1ZM10 32h1v1h-1ZM12 32h1v1h-1ZM13 32h1v1h-1ZM15 32h1v1h-1ZM16 32h1v1h-1ZM18 32h1v1h-1ZM19 32h1v1h-1ZM21 32h1v1h-1ZM24 32h1v1h-1ZM25 32h1v1h-1ZM27 32h1v1h-1ZM28 32h1v1h-1ZM31 32h1v1h-1Z"/></svg>
-  Scan to view
+  View on mobile
 </a>
 <script src="stream-schedule.js"></script>
 <script>
@@ -736,23 +673,12 @@ const schedule = document.querySelector('.schedule');
 let holiday = false;
 
 document.querySelector('.mobile-qr').hidden = !SHOW_QR;
-// A decorative spectrum. It never opens an audio input.
-document.querySelectorAll('.meter').forEach((meter, side) => {
-  for (let i = 0; i < 32; i++) {
-    const bar = document.createElement('i');
-    bar.style.setProperty('--height', (1.2 + (1 - i/32) * (3 + 5*Math.sin(i*1.8+1)**2)) + 'rem');
-    bar.style.setProperty('--speed', (1.05 + (i*7 % 13)/10) + 's');
-    bar.style.setProperty('--delay', (-i*.176 - side*.31) + 's');
-    meter.append(bar);
-  }
-});
-
 function number(id, value, animate) {
   const el = byId(id);
   const digits = String(value).padStart(2,'0');
   if (el.childElementCount !== digits.length) {
     el.replaceChildren(...Array.from(digits, () => document.createElement('span')));
-    el.style.fontSize = digits.length > 2 ? 25/digits.length + 'rem' : '';
+    el.style.fontSize = digits.length > 2 ? 21/digits.length + 'rem' : '';
   }
   for (let i = 0; i < digits.length; i++) {
     const glyph = el.children[i];
@@ -787,7 +713,7 @@ function renderBroadcast(view) {
     info.textContent = view.finished ? 'Next stream to be announced' :
       view.state === 'after' ? 'Thanks for watching!' : view.upcoming;
     info.hidden = !info.textContent;
-    if (live) window.dispatchEvent(new Event('game-night-live'));
+    if (live && !BACKDROP) window.dispatchEvent(new Event('game-night-live'));
   }
   // During the last ten seconds, the crest and each illuminated block count down together.
   const launch = !view.finished && !live && !view.days && !view.hours && !view.minutes &&
@@ -814,334 +740,430 @@ if (typeof StreamSchedule !== 'undefined') {
 
 </script>
 <script>
-function createTraffic() {
-  // One point of perspective. Each lane clears the curb even at the bottom corners.
-  const lanes = [
-    { side: -1, rise: 210, color: '153,37,255', core: '232,198,255', period: 4.3, offset: .33 },
-    { side:  1, rise: 215, color: '0,185,255', core: '165,255,253', period: 4.8, offset: .065 }
-  ];
-  // Fixed flecks on the asphalt catch the moving light.
-  const flecks = Array.from({length: 420}, (_, i) => [
-    Math.random(), (Math.random() + Math.random() - 1) * 56, 2 + Math.random()*17, .4 + (i%5)*.4
-  ]);
-
-  return (ctx, t) => {
-    ctx.save();
-    ctx.translate(836, 672);
-    ctx.globalCompositeOperation = 'lighter';
-    const opacity = ctx.globalAlpha;
-    for (const {side, rise, color, core, period, offset} of lanes) {
-      // Project the head and the earlier positions of the same light separately.
-      const until = period - 1.2 - ((t + period - 1.2 - offset) % period);
-      const scale = age => 1 / Math.max(.65, 1 + 1.05 * (until + age));
-      const front = scale(0), back = scale(.93);
-      if (back >= 1.04) continue;
-      const strength = opacity * Math.min(1, (front - .19)*4, (period - 1.2 - until)*2);
-      ctx.save();
-      ctx.scale(side, 1);
-
-      function streak(y, half, rgb, power, lead = front) {
-        const gradient = ctx.createLinearGradient(back*836, 0, lead*836, 0);
-        gradient.addColorStop(0, 'rgba(' + rgb + ',0)');
-        gradient.addColorStop(.72, 'rgba(' + rgb + ',.62)');
-        gradient.addColorStop(.965, 'rgb(' + rgb + ')');
-        gradient.addColorStop(1, 'rgba(' + rgb + ',0)');
-        ctx.globalAlpha = strength * power;
-        ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.moveTo(back*836, back*(y - half));
-        ctx.lineTo(lead*836, lead*(y - half));
-        ctx.lineTo(lead*836, lead*(y + half));
-        ctx.lineTo(back*836, back*(y + half));
-        ctx.fill();
-      }
-
-      // Wet pavement stretches the reflected halo below the narrow exposure.
-      const reflection = rise + 35;
-      streak(reflection, 57, color, .07);
-      streak(reflection, 36, color, .13);
-      streak(reflection, 17, color, .19);
-      ctx.fillStyle = 'rgb(' + core + ')';
-      for (const [p, dy, width, height] of flecks) {
-        if (p <= back || p >= front) continue;
-        const u = (p - back) / (front - back);
-        ctx.globalAlpha = strength * Math.min(u, (1-u)*6) * (1 - Math.abs(dy)/56) * .56;
-        ctx.fillRect(836*p, (reflection + side*dy)*p, width*p, height*p);
-      }
-      streak(rise, 21, color, .10);
-      streak(rise, 12, color, .2);
-      streak(rise, 6, color, .48);
-      streak(rise, 3.6, color, .79);
-      streak(rise, 1.78, core, .98);
-      streak(rise + 10, 1.4, core, .65, scale(.065));
-      streak(rise + 14, .96, color, .72, scale(.085));
-      ctx.translate(front*836, front*rise);
-      ctx.rotate(Math.atan(rise/836));
-      ctx.scale(46*front, 13*front);
-      const flash = ctx.createRadialGradient(0,0,0,0,0,1);
-      flash.addColorStop(0, 'rgb(' + core + ')');
-      flash.addColorStop(.23, 'rgba(' + color + ',.65)');
-      flash.addColorStop(1, 'rgba(' + color + ',0)');
-      ctx.fillStyle = flash;
-      ctx.globalAlpha = strength;
-      ctx.fillRect(-1,-1,2,2);
-      ctx.restore();
-    }
-    ctx.restore();
-  };
-}
-
-(function animateCity() {
-  if (!ANIMATE_CITY) return;
-  const canvas = byId('city');
-  const ctx = canvas.getContext('2d');
+// The scene is drawn in code on a 1920 x 1080 stage. The skyline follows the view
+// north along the Genesee River, with the middle opened up for the controller.
+(function animateSkyline() {
+  const canvas = byId('city'), ctx = canvas.getContext('2d');
   if (!ctx) return;
-  // The canvas and its backdrop share the illustration's coordinates and cover crop.
-  const {width, height} = canvas;
-  const traffic = createTraffic();
-  const tau = 2*Math.PI;
-  const rand = Math.random;
-  const cycle = t => t - Math.floor(t);
-  const pulse = (t, width) => Math.max(0, 1 - Math.abs(t) / width)**2;
-  const violet = '#f387ff', mint = '#69fff1';
-  let time = 0, celebration = -10;
-  window.addEventListener('game-night-live', () => { celebration = time; });
+  const W = 1920, H = 1080, shore = 590, quay = BACKDROP ? 1080 : 962, tau = 2*Math.PI;
+  const rand = Math.random, sin = Math.sin;
+  const layer = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+  // A fixed sequence keeps the lit windows the same on every load.
+  let seed = 585;
+  const fixed = () => (seed = seed*16807 % 2147483647) / 2147483647;
 
-  // Cache soft light textures instead of blurring each moving element per frame.
-  function sprite(color) {
-    const img = document.createElement('canvas');
-    img.width = img.height = 96;
-    const c = img.getContext('2d');
-    const g = c.createRadialGradient(48,48,0,48,48,48);
-    g.addColorStop(0, color);
-    g.addColorStop(.25, color+'aa');
-    g.addColorStop(.56, color+'3d');
-    g.addColorStop(1, color+'00');
+  function sprite(rgb) {
+    const tile = layer(128,128), c = tile.getContext('2d'), g = c.createRadialGradient(64,64,0,64,64,64);
+    for (const [stop, a] of [[0,1],[.2,.62],[.5,.2],[1,0]]) g.addColorStop(stop, `rgba(${rgb},${a})`);
     c.fillStyle = g;
-    c.fillRect(0,0,96,96);
-    return img;
+    c.fillRect(0,0,128,128);
+    return tile;
   }
-  const pink = sprite('#fa4bff'), aqua = sprite('#17ffe0'), white = sprite('#f0eeff');
-  function glow(texture, x,y,rx,ry,alpha) {
-    if (alpha < .004) return;
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(texture,x-rx,y-ry,2*rx,2*ry);
+  const pink = sprite('255,70,190'), cyan = sprite('60,240,255'), gold = sprite('255,196,120'),
+        red = sprite('255,50,70'), white = sprite('255,240,255'), violet = sprite('150,70,255');
+  function glow(tile, x, y, rx, ry, alpha, pen = ctx) {
+    if (alpha < .005) return;
+    pen.globalAlpha = Math.min(1, alpha);
+    pen.drawImage(tile, x-rx, y-ry, 2*rx, 2*ry);
   }
-  function glint(x,y,r,a) {
-    glow(white,x,y,r*1.9,r*.11,a*.9);
-    glow(white,x,y,r*.11,r,a*.8);
-    glow(white,x,y,r*.36,r*.36,a);
+
+  // Sky and sun ---------------------------------------------------------------
+  const sky = layer(W, shore);
+  {
+    const c = sky.getContext('2d'), g = c.createLinearGradient(0,0,0,shore);
+    for (const [stop, color] of [[0,'#0b1050'],[.2,'#26188a'],[.42,'#7a1ea6'],[.62,'#e3269b'],[.8,'#ff4584'],[1,'#ff9a4f']])
+      g.addColorStop(stop, color);
+    c.fillStyle = g;
+    c.fillRect(0,0,W,shore);
   }
-  // Each polyline follows a curved strip of tubing on an arcade facade.
-  const strips = [
-    [[0,66],[67,69],[99,76],[224,151],[260,172],[311,202],[330,222]],
-    [[0,431],[54,433],[101,440],[210,462],[300,488],[314,495]],
-    [[1672,53],[1645,56],[1626,62],[1494,136]],
-    [[1672,433],[1625,435],[1589,440],[1505,459],[1393,492],[1375,501]]
-  ];
-  const buttons = [[254,301],[272,284],[290,309],[272,326],[196,303],[222,308]];
-  const posts = [[455,672],[510,666],[558,667],[595,667],[622,667],[645,667],[662,667]];
-  const cabinets = [[76,619],[122,621],[166,622],[195,626],[1480,626],[1546,624],[1587,623],[1627,623]];
-  // Perspective-correct cells inside the stepped heart. Rows rise to the right.
-  const heart = [];
-  for (const [row, columns] of ['00110001100','01111011110','11111111111',
-       '11111111111','01111111110','00111111100','00011111000','00001110000','00000100000'].entries()) {
-    for (let col = 0; col < columns.length; col++) {
-      if (columns[col] === '0') continue;
-      const x = 1444 + 14.8*col;
-      const y = 268 - 4.5*col + row*15.75;
-      heart.push([x,y,row,col]);
+  const sunX = 960, sunY = 372, sunR = 262;
+  const sun = layer(sunR*2, sunR*2), sunPen = sun.getContext('2d');
+  const sunFill = sunPen.createLinearGradient(0,0,0,sunR*2);
+  for (const [stop, color] of [[0,'#fff27a'],[.5,'#ffe05a'],[.8,'#ffb84e'],[1,'#ff8a5a']]) sunFill.addColorStop(stop, color);
+  function drawSun(t) {
+    sunPen.globalCompositeOperation = 'source-over';
+    sunPen.clearRect(0,0,sunR*2,sunR*2);
+    sunPen.fillStyle = sunFill;
+    sunPen.beginPath();
+    sunPen.arc(sunR,sunR,sunR,0,tau);
+    sunPen.fill();
+    // Slits widen as they slide toward the horizon.
+    sunPen.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 6; i++) {
+      const p = (i + t*.1 % 1) / 6;
+      sunPen.fillRect(0, sunR*(1.2 + .8*p), sunR*2, 1.5 + 9*p);
     }
   }
 
-  function signs(t) {
-    const beat = t%4;
-    const hit = pulse(beat-.44,.4) + .7*pulse(beat-1.04,.37);
-    glow(pink,185,306,212,201,.10+.05*Math.sin(t*3.3));
-    for (let i=0; i<buttons.length; i++) {
-      const [x,y] = buttons[i];
-      const a = pulse(beat - .39 - .36*i,.43);
-      glow(pink,x,y,43,45,a*.97);
-      glow(white,x,y,14,i<4?17:7,a);
+  // Wind-drawn clouds, lit pink from below. The texture repeats sideways.
+  function cloudBank(offset) {
+    const w = 1024, h = 256, tile = layer(w,h), pen = tile.getContext('2d'), image = pen.createImageData(w,h);
+    const grid = Float32Array.from({length: 65536}, fixed);
+    const noise = (x, y, period) => {
+      const xi = Math.floor(x), yi = Math.floor(y), u = x-xi, v = y-yi, a = u*u*(3-2*u), b = v*v*(3-2*v);
+      const at = (i, j) => grid[((i % period + period) % period) + 256*((j + offset) & 255)];
+      return (at(xi,yi)*(1-a) + at(xi+1,yi)*a)*(1-b) + (at(xi,yi+1)*(1-a) + at(xi+1,yi+1)*a)*b;
+    };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = x/w, bend = 26*noise(u*4,y/90,4) + 9*noise(u*12,y/40 + 9,12);
+      let sum = 0, size = .5;
+      for (let i = 0, period = 6, step = 34; i < 5; i++, period *= 2, step /= 1.9, size *= .54)
+        sum += size*noise(u*period + bend*.018*period/6, (y + bend)/step + 31*i, period);
+      const density = Math.max(0, Math.min(1, (sum - .5)*4.2)), edge = Math.min(1, y/50, (h-y)/70), lit = density*density;
+      image.data.set([190 + 65*lit, 40 + 95*lit, 175 + 25*lit, 225*density*edge], 4*(y*w + x));
     }
-    const dir = (beat-2.28)*4.6;
-    for (let i=0; i<4; i++) {
-      const x = 137+17*Math.sin(i*tau/4), y = 276-20*Math.cos(i*tau/4);
-      const a = pulse(dir-i,1.6);
-      glow(pink,x,y,33,34,a);
-      glow(white,x,y,12,15,a);
-    }
-    for (const [x,y] of [[172,336],[243,352]]) {
-      glow(pink,x,y,37,40,.18+.52*hit);
-      glint(x+15*Math.sin(3*t),y-18*Math.cos(3*t),12,.64);
-    }
+    pen.putImageData(image,0,0);
+    return tile;
+  }
+  const highClouds = cloudBank(0), lowClouds = cloudBank(97);
 
-    glow(aqua,1522,306,172,173,.09+.23*hit);
-    ctx.save();
-    ctx.transform(1,-.3,0,1,0,0);
-    ctx.fillStyle = '#8effe6';
-    for (const [x,y,row,col] of heart) {
-      const wave = pulse(beat - 1.6 - (8-row)*.22 - (col-5)*.03,.53);
-      ctx.globalAlpha = .06 + .46*wave + .29*hit;
-      ctx.fillRect(x-6.6,y+.3*x-7,13.8,14.5);
+  // Buildings -----------------------------------------------------------------
+  const city = layer(W, shore), c = city.getContext('2d');
+  const windows = [];
+  const lamps = ['#ffcf7d','#ff8fd8','#ff6fc4','#b98bff','#7fe9ff','#ffe3b0'];
+  function shape(points, fill, edge, width = 1.4) {
+    c.beginPath();
+    for (const [x,y] of points) c.lineTo(x,y);
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    if (!edge) return;
+    c.save();
+    c.strokeStyle = c.shadowColor = edge;
+    c.shadowBlur = 7;
+    c.globalAlpha = .72;
+    c.lineWidth = width;
+    c.stroke();
+    c.restore();
+  }
+  // Faces turned to the sun pick up its color.
+  function face(x, w, dark, lit) {
+    const g = c.createLinearGradient(x,0,x+w,0), left = x + w/2 > sunX;
+    g.addColorStop(0, left ? lit : dark);
+    g.addColorStop(left ? .4 : .6, dark);
+    g.addColorStop(1, left ? dark : lit);
+    return g;
+  }
+  function block(cx, w, top, edge, dark = '#170a3d', lit = '#66206f', bottom = shore) {
+    const x = cx - w/2;
+    shape([[x,bottom],[x,top],[x+w,top],[x+w,bottom]], face(x,w,dark,lit), edge);
+  }
+  function lights(cx, w, top, bottom, dx, dy, ww, wh, density) {
+    dx *= .74; dy *= .74; ww *= .74; wh *= .74; density = Math.min(.86, density*1.4);
+    const columns = Math.floor((w - 10) / dx), start = cx - (columns*dx - (dx-ww))/2;
+    for (let y = top + 9; y < bottom - wh; y += dy) for (let i = 0; i < columns; i++) {
+      if (fixed() > density) continue;
+      const x = start + i*dx, color = lamps[Math.floor(fixed()*lamps.length)];
+      c.globalAlpha = .25 + .7*fixed()**1.5;
+      c.fillStyle = color;
+      c.fillRect(x,y,ww,wh);
+      if (fixed() < .06) windows.push([x,y,ww,wh,color,fixed()*tau,.4+fixed()*1.6]);
     }
-    ctx.restore();
-    for (let i=0; i<strips.length; i++) {
-      const path = strips[i], u = cycle(t/(3.8+i*.23)+i*.29);
-      const p = Math.min(1,u*1.45)*(path.length-1);
-      const j = Math.floor(p);
-      if (j+1 >= path.length) continue;
-      const [x,y] = path[j], [x2,y2] = path[j+1];
-      const cx = x+(x2-x)*(p-j), cy = y+(y2-y)*(p-j);
-      const a = Math.sin(p/(path.length-1)*Math.PI);
-      glow(i<2?pink:aqua,cx,cy,75,42,.57*a);
-      glint(cx,cy,36,a);
+    c.globalAlpha = 1;
+  }
+  const magenta = '#ff4fc3', aqua = '#4ff2ff', purple = '#b06bff';
+
+  // A low, distant row fills the horizon behind the landmarks.
+  for (let x = -10; x < W; ) {
+    const w = 34 + fixed()*62, middle = Math.abs(x + w/2 - sunX) < 230;
+    const h = middle ? 30 + fixed()*42 : 48 + fixed()*92;
+    block(x+w/2, w+1, shore-h, null, '#2b0f55', '#7a2379');
+    lights(x+w/2, w, shore-h, shore-6, 9, 12, 4, 5, .34);
+    x += w;
+  }
+  for (let x = -16; x < W; ) {
+    const w = 38 + fixed()*46, h = 105 + fixed()*105;
+    if (x + w < 790 || x > 1130) {
+      block(x+w/2, w, shore-h, fixed() < .5 ? '#c04be0' : null, '#1b0b48', '#8a2a86');
+      lights(x+w/2, w, shore-h, shore-6, 9, 11, 5, 6, .5);
+      if (fixed() < .45) { c.fillStyle = fixed() < .5 ? '#ff5fd0' : '#57eaff'; c.fillRect(x+3,shore-h+3,w-6,3); }
     }
-    for (let i=0; i<cabinets.length; i++) {
-      const [x,y] = cabinets[i];
-      const power = (.5+.5*Math.sin(t*4.1+i*2.5))**3;
-      glow(i<4?pink:aqua,x,y,24,25,power*.62);
-      glow(white,x,y+9-18*cycle(t*.69+i*.3),12,1.6,.52*power);
-    }
-    // Raceway lights and their reflections recede toward the vanishing point.
-    for (const side of [-1,1]) {
-      const color = side<0 ? pink : aqua;
-      const phase = cycle(t/2.95+side*.14)*12-1;
-      for (let i=0; i<posts.length; i++) {
-        const [px,y] = posts[i];
-        const x = side<0 ? px : width-px;
-        const a = pulse(phase-i,2.6);
-        glow(color,x,y,40-i*4,25-i*2,a*.83);
-        glow(color,x,740-i*8,22-i*2,64-i*6,a*.6);
+    x += w + 3 + fixed()*22;
+  }
+  // Kodak Tower: stepped shaft, steep mansard roof and spire.
+  block(318,92,352,magenta); lights(318,92,352,582,12,15,5,8,.55);
+  block(318,66,306,magenta,'#170a3d','#66206f',352); lights(318,66,306,350,12,15,5,8,.6);
+  shape([[282,306],[295,262],[341,262],[354,306]],'#3a1466',magenta);
+  shape([[305,262],[307,240],[329,240],[331,262]],'#4b1b78',magenta);
+  shape([[311,240],[318,188],[325,240]],'#5b2289',magenta);
+  // Times Square Building with the four Wings of Progress.
+  block(420,90,432,aqua); lights(420,90,432,582,11,14,5,8,.55);
+  block(420,62,384,aqua,'#170a3d','#66206f',432); lights(420,62,384,430,11,14,5,8,.6);
+  for (const [side, lean, tone] of [[-1,.5,'#6f86d8'],[1,.5,'#8b7be0'],[-1,1,'#a9c9ff'],[1,1,'#d3b6ff']]) {
+    c.beginPath();
+    c.moveTo(420 + side*3, 384);
+    c.bezierCurveTo(420 + side*6*lean, 352, 420 + side*30*lean, 336, 420 + side*33*lean, 296);
+    c.bezierCurveTo(420 + side*50*lean, 330, 420 + side*42*lean, 366, 420 + side*24*lean, 384);
+    c.closePath();
+    c.fillStyle = tone;
+    c.fill();
+    c.save();
+    c.strokeStyle = c.shadowColor = aqua; c.shadowBlur = 10; c.lineWidth = 1.4; c.stroke();
+    c.restore();
+  }
+  // First Federal Plaza and its round rooftop restaurant.
+  block(531,84,392,purple,'#12082f','#52195f'); lights(531,84,392,582,14,13,9,6,.5);
+  shape([[500,392],[503,380],[559,380],[562,392]],'#1b0c42',purple);
+  shape([[466,380],[472,360],[590,360],[596,380]],'#2a1158',purple);
+  c.fillStyle = '#ffd98c';
+  for (let x = 476; x < 584; x += 9) c.fillRect(x,367,6,6);
+  shape([[502,360],[504,346],[558,346],[560,360]],'#1b0c42',purple);
+  // Slim white apartment tower.
+  block(620,54,410,aqua,'#5a4a9c','#e08fd0'); lights(620,54,410,582,11,12,5,6,.45);
+  // The Metropolitan: bright fins that flare outward at the base.
+  shape([[660,shore],[668,530],[668,292],[752,292],[752,530],[760,shore]], face(660,100,'#33206f','#a8459f'), aqua);
+  c.lineWidth = 3.2;
+  for (let i = 0; i <= 9; i++) {
+    const x = 668 + i*84/9;
+    c.strokeStyle = i > 5 ? '#ffd3ee' : '#c3b4f7';
+    c.beginPath(); c.moveTo(x,294); c.lineTo(x,530); c.lineTo(710 + (x-710)*1.19, shore); c.stroke();
+  }
+  // Legacy Tower: brown stone, stepped shoulders and a peaked crown.
+  block(1216,104,402,magenta,'#2a0d3c','#a83a5e'); lights(1216,104,402,582,13,13,7,6,.6);
+  block(1216,80,366,magenta,'#2a0d3c','#a83a5e',402); lights(1216,80,366,402,13,13,7,6,.7);
+  block(1216,54,338,magenta,'#2a0d3c','#a83a5e',366);
+  shape([[1189,338],[1216,300],[1243,338]],'#7a2a63',magenta);
+  // The former Xerox Tower: the tallest, a dark ribbed slab.
+  block(1338,102,226,aqua,'#070318','#43144f');
+  c.lineWidth = 2;
+  for (let x = 1295; x < 1388; x += 8.6) {
+    c.strokeStyle = '#6a3a8c'; c.beginPath(); c.moveTo(x,246); c.lineTo(x,shore); c.stroke();
+  }
+  lights(1338,100,246,582,8.6,12,3.6,7,.42);
+  c.fillStyle = '#1d0d3f'; c.fillRect(1288,228,100,16);
+  // Tan banded offices.
+  block(1457,102,412,purple,'#3c1d5c','#b0557f');
+  for (let y = 424; y < 582; y += 13) { c.fillStyle = y % 2 ? '#ffe0a855' : '#ffd08a99'; c.fillRect(1412,y,90,5); }
+  // Radio mast.
+  c.save();
+  c.strokeStyle = '#ff7c9d'; c.shadowColor = '#ff3d7f'; c.shadowBlur = 7; c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(1530,shore); c.lineTo(1541,282); c.lineTo(1552,shore);
+  for (let i = 0; i < 17; i++) {
+    const y = shore - i*18, a = 11*(1 - i*18/308), b = 11*(1 - (i+1)*18/308);
+    c.moveTo(1541-a,y); c.lineTo(1541+b,y-18); c.moveTo(1541+a,y); c.lineTo(1541-b,y-18);
+  }
+  c.stroke();
+  c.restore();
+  // Apartment tower with its patchwork of colored panels.
+  block(1628,104,384,aqua,'#231a6b','#7a3aa0');
+  for (let y = 0; y < 13; y++) for (let x = 0; x < 6; x++) {
+    c.fillStyle = ['#2f6bff','#f3eaff','#29c8ff','#3b2a94','#cdbcff'][Math.floor(fixed()*5)];
+    c.globalAlpha = .85;
+    c.fillRect(1581 + x*16, 392 + y*15, 14, 12);
+  }
+  c.globalAlpha = 1;
+  // Smaller landmarks stand along the front row.
+  const stone = '#2a0b45', brick = '#4a1038';
+  // Old City Hall clock tower.
+  block(388,46,520,magenta,stone,'#8f3070'); block(388,22,470,magenta,stone,'#8f3070',520);
+  shape([[375,470],[388,432],[401,470]],stone,magenta);
+  c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(388,483,6.5,0,tau); c.fill();
+  lights(388,46,520,584,11,15,5,9,.6);
+  // Main Street Armory, with its battlements and round corner towers.
+  block(590,150,540,magenta,brick,'#a83a5e');
+  c.fillStyle = brick;
+  for (let x = 516; x < 664; x += 11) c.fillRect(x,534,6,7);
+  for (const [x,w,y] of [[522,24,506],[658,24,506],[572,20,518],[608,20,518]]) {
+    block(x,w,y,magenta,brick,'#a83a5e');
+    c.fillStyle = brick;
+    for (let i = 0; i < 3; i++) c.fillRect(x - w/2 + i*(w-5)/2, y-6, 5, 7);
+    c.fillStyle = '#ffcf7d'; c.fillRect(x-1.5,y+12,3,9); c.fillRect(x-1.5,y+32,3,9);
+  }
+  c.fillStyle = '#ffb45e';
+  c.beginPath(); c.arc(590,566,9,Math.PI,tau); c.fill(); c.fillRect(581,566,18,20);
+  for (let x = 540; x < 646; x += 12) if (Math.abs(x-590) > 24) c.fillRect(x,556,4,10);
+  // Mercury on top of his column.
+  shape([[772,shore],[777,474],[789,474],[794,shore]],stone,aqua);
+  c.save();
+  c.strokeStyle = '#ffe3b0'; c.shadowColor = '#ffcf7d'; c.shadowBlur = 8; c.lineCap = 'round'; c.lineWidth = 3.4;
+  c.beginPath(); c.moveTo(783,472); c.lineTo(783,450); c.lineTo(791,434); c.moveTo(783,460); c.lineTo(775,471); c.moveTo(783,452); c.lineTo(775,458); c.stroke();
+  c.fillStyle = '#ffe3b0'; c.beginPath(); c.arc(782,444,3.6,0,tau); c.fill();
+  c.restore();
+  // Church with a tall steeple.
+  shape([[1396,shore],[1396,540],[1424,516],[1452,540],[1452,shore]],stone,magenta);
+  block(1398,24,500,magenta,stone,'#8f3070'); shape([[1384,500],[1398,420],[1412,500]],'#3c1466',magenta);
+  c.fillStyle = '#ffcf7d';
+  c.beginPath(); c.arc(1432,556,6,0,tau); c.fill(); c.fillRect(1395,512,6,16); c.fillRect(1395,542,6,16);
+  // Charlotte-Genesee Lighthouse.
+  shape([[1696,shore],[1703,492],[1725,492],[1732,shore]],face(1696,36,'#5a4a9c','#ffb0c8'),aqua);
+  shape([[1698,492],[1698,486],[1730,486],[1730,492]],stone,aqua);
+  c.fillStyle = '#fff0b0'; c.fillRect(1706,470,16,16);
+  shape([[1702,470],[1714,455],[1726,470]],'#8a1c4c',magenta);
+  c.fillStyle = stone; for (const y of [512,536,560]) c.fillRect(1711,y,6,10);
+  // Frederick Douglass-Susan B. Anthony Memorial Bridge.
+  const bridge = { left: 772, right: 1148, deck: 566, top: 478 };
+  const archY = x => {
+    const u = (x - sunX) / ((bridge.right - bridge.left)/2);
+    return bridge.deck + 14 - (bridge.deck + 14 - bridge.top)*(1 - u*u);
+  };
+  c.save();
+  c.lineCap = 'round';
+  c.shadowColor = aqua;
+  for (const [offset, color, width] of [[-9,'#7f6be8',4],[0,'#efe9ff',6]]) {
+    c.strokeStyle = color; c.lineWidth = width; c.shadowBlur = 16;
+    c.beginPath();
+    for (let x = bridge.left; x <= bridge.right; x += 6) c.lineTo(x, archY(x) + offset);
+    c.stroke();
+  }
+  c.shadowBlur = 0; c.lineWidth = 1.5; c.strokeStyle = '#d9d0ffbb';
+  c.beginPath();
+  for (let x = bridge.left + 32; x < bridge.right - 20; x += 24) { c.moveTo(x,archY(x)); c.lineTo(x,bridge.deck); }
+  c.stroke();
+  c.fillStyle = '#1b0a40'; c.fillRect(bridge.left-70,bridge.deck,bridge.right-bridge.left+140,9);
+  c.shadowBlur = 12; c.shadowColor = c.fillStyle = magenta; c.fillRect(bridge.left-70,bridge.deck+8,bridge.right-bridge.left+140,2.4);
+  c.fillStyle = '#1b0a40'; c.shadowBlur = 0;
+  for (const x of [bridge.left-6,bridge.right-12]) c.fillRect(x,bridge.deck+8,18,20);
+  c.restore();
+
+  // Dark trees and street lamps line the banks.
+  c.fillStyle = '#0d0428';
+  for (let x = -10; x < W+10; x += 9) {
+    if (x > bridge.left-40 && x < bridge.right+40) continue;
+    c.beginPath(); c.arc(x,shore+1,6 + fixed()*8,Math.PI,tau); c.fill();
+  }
+  for (let x = 8; x < W; x += 21 + fixed()*26) {
+    c.fillStyle = c.shadowColor = lamps[Math.floor(fixed()*6)]; c.shadowBlur = 8;
+    c.fillRect(x,shore-7,3.4,3.4);
+  }
+  c.shadowBlur = 0;
+
+  // Moving pieces -------------------------------------------------------------
+  const stars = Array.from({length: 130}, () => [rand()*W, rand()**1.5*300, .5+rand()*1.1, rand()*tau]);
+  const glints = Array.from({length: 150}, () => { const d = rand(); return [d, (rand()+rand()-1), rand()*tau, .8+rand()*2]; });
+  const cars = Array.from({length: 14}, (_, i) => [rand(), .035+rand()*.035, i%2]);
+  const flakes = Array.from({length: 190}, () => [rand()*W, rand()*H, .3+rand()*.7, rand()*tau]);
+  const beacons = [[318,186,0],[1338,222,1.1],[1541,280,.5],[1301,224,2.2],[1375,224,1.7],[710,289,2.8]];
+  let time = 0, party = -99, bursts = [];
+  window.addEventListener('game-night-live', () => {
+    party = time;
+    bursts = Array.from({length: 13}, (_, i) => ({
+      at: i*.55 + rand()*.25, x: [430,1490,690,1240,960][i%5] + (rand()-.5)*170, y: 110 + rand()*150, tile: [pink,cyan,gold,violet][i%4],
+      rays: Array.from({length: 46}, () => [rand()*tau, 60 + rand()*150])
+    }));
+  });
+
+  // The river mirrors this picture of the sky, sun and buildings.
+  const upper = layer(W, shore), up = upper.getContext('2d');
+  const water = ctx.createLinearGradient(0,shore,0,quay);
+  water.addColorStop(0,'#1c0b5a30'); water.addColorStop(.5,'#1a0b5c66'); water.addColorStop(1,'#120848a0');
+  function draw() {
+    const t = time;
+    drawSun(t);
+    up.globalAlpha = 1;
+    up.globalCompositeOperation = 'source-over';
+    up.drawImage(sky,0,0);
+    up.globalCompositeOperation = 'lighter';
+    for (const [x,y,r,p] of stars) glow(white,x,y,r*2.6,r*2.6,(.3 + .6*sin(t*1.7+p)**2)*(1 - y/330),up);
+    const meteor = t % 11;
+    if (meteor < 1.1) {
+      const side = Math.floor(t/11) % 2 ? 1 : -1;
+      for (let i = 0; i < 14; i++) {
+        const u = meteor - i*.017;
+        glow(i ? cyan : white, sunX + side*(780 - 420*u), 40 + 150*u, 11-i*.6, 5-i*.25, sin(Math.PI*meteor/1.1)*(1-i/14), up);
       }
-      const x = side<0?48:1627;
-      glow(color,x,708,79,53,.22+.56*pulse(phase,2));
-      glow(color,x,710,128,3,.44+.37*Math.sin(2*t+side));
-      glow(color,side<0?291:1372,801,128,81,.14+.08*Math.sin(3*t+side));
     }
-  }
+    up.globalAlpha = .6 + .07*sin(t*.9);
+    up.drawImage(pink,sunX-620,sunY-440,1240,880);
+    up.globalCompositeOperation = 'source-over';
+    up.globalAlpha = 1;
+    // Two banks drift at different speeds, behind the sun.
+    for (const [tile, speed, y, w, h, alpha] of [[highClouds,7,-30,2300,400,.95],[lowClouds,12,150,2700,400,.8]]) {
+      up.globalAlpha = alpha;
+      const x = -(t*speed % w);
+      up.drawImage(tile,x,y,w+1,h);
+      up.drawImage(tile,x+w,y,w+1,h);
+    }
+    up.globalAlpha = 1;
+    up.drawImage(sun,sunX-sunR,sunY-sunR);
+    up.globalAlpha = 1;
+    up.drawImage(city,0,0);
 
-  const stars = Array.from({length: 100}, () => [415+rand()*880, rand()*217, rand()*6, rand()*12]);
-  const drops = Array.from({length: 340}, () => [rand()*width, rand(), rand(), rand()]);
-  const steam = Array.from({length: 32}, () => [rand(),rand(),rand()]);
-  function weather(t) {
-    for (const [x,y,offset,r] of stars) {
-      const a = Math.max(0,Math.sin(t*1.4+offset+x))**12;
-      if (a>.04) glint(x,y,r,.78*a);
-    }
-    const meteor = t%5.3;
-    if (meteor<1.38) {
-      const flip = Math.floor(t/5.3)%2 ? 1 : -1;
-      const x = 836 + flip*(450-282*meteor), y = 6+125*meteor;
-      const a = Math.sin(Math.PI*meteor/1.38);
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.rotate(-flip*.418);
-      const trail = ctx.createLinearGradient(0,0,flip*148,0);
-      trail.addColorStop(0,'#ffffff');
-      trail.addColorStop(.22,flip>0?mint:violet);
-      trail.addColorStop(1,'#9b77ff00');
-      ctx.globalAlpha = a;
-      ctx.fillStyle = trail;
-      ctx.fillRect(0,-.8,flip*148,1.6);
-      ctx.restore();
-      glint(x,y,18,a);
-      glow(flip>0?aqua:pink,x,y,24,24,a*.65);
-    }
-
-    // Ascending clouds of steam drift and spread over the two street grates.
-    for (const side of [-1,1]) {
-      const color = side<0 ? pink : aqua;
-      for (const [start,drift,speed] of steam) {
-        const age = cycle(start+t*(.24+speed*.13)+side*.08);
-        const r = 9+age*(48+speed*33);
-        const x = (side<0 ? 369 : 1305) + (drift-.5)*(25+age*67) +
-                  16*age*Math.sin(t*1.6-age*7+side) - side*age*14;
-        const y = 722-age*143;
-        const fade = Math.sin(Math.PI*age)**1.8;
-        glow(white,x,y,r,r*1.36,fade*.089);
-        glow(color,x+7*side,y,r,r*1.14,fade*.034);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.drawImage(upper,0,0);
+    // Ripples: thin mirrored strips slide sideways, more so near the viewer.
+    for (let y = 0; y < quay - shore; y += 3) {
+      const depth = y/(quay - shore), swell = sin(y*.34/(1 + depth) - t*1.9), shift = (1 + 7*depth)*swell + 4*depth*sin(y*.061 + t*1.1);
+      const from = shore - 5 - y*1.45 - (1 + 9*depth)*sin(y*.27/(1 + depth) - t*1.5);
+      ctx.drawImage(upper, 0, Math.max(0,Math.min(from, shore-4)), W, 4, shift-12, shore+y, W+24, 3.5);
+      if (swell > .5) { // Crests catch the evening sky.
+        ctx.globalAlpha = (swell - .5)*.2; ctx.fillStyle = '#c3a4ff'; ctx.fillRect(0,shore+y,W,2); ctx.globalAlpha = 1;
       }
     }
-    // Oblique rain picks up the light of the nearest sign. Snow replaces rain in winter.
-    ctx.lineWidth = 1;
-    for (const [start,offset,z,p] of drops) {
-      const depth = .24+z*z;
-      const y = cycle(offset + t*depth*(holiday ? .067 : .71))*height;
-      const x = (start+width-.146*y+(holiday?37*Math.sin(t*1.4+p*19):0))%width;
-      if (holiday) {
-        glow(white,x,y,4*depth,4*depth,.78);
-        continue;
-      }
-      ctx.globalAlpha = (.045+.22*z*z) * (y>730 ? .5 : 1);
-      ctx.strokeStyle = x<500 ? '#f8c0ff' : x>1150 ? '#a7fffe' : '#bea8ff';
-      ctx.beginPath();
-      ctx.moveTo(x,y);
-      ctx.lineTo(x+depth*3,y-depth*20);
-      ctx.stroke();
-      if (p>.86) {
-        const u = cycle(t*(.96+p*.48)+offset);
-        const rx = (3+u*21)*depth;
-        ctx.globalAlpha = .48*(1-u)**2;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.ellipse(start,731+z*144,rx,rx*.17,0,0,tau);
-        ctx.stroke();
-      }
+    ctx.fillStyle = water;
+    ctx.fillRect(0,shore,W,H-shore);
+
+    ctx.globalCompositeOperation = 'lighter';
+    // Sunlight broken up on the water.
+    for (const [d,spread,p,speed] of glints) {
+      const y = shore + 4 + (quay-shore)*d**1.3;
+      glow(d < .5 ? gold : pink, sunX + spread*(150 + 340*d) + 7*sin(t+p), y, 14 + 46*d, 1.3 + 2.4*d, .75*Math.max(0,sin(t*speed+p)));
     }
+    for (const [x,y,w,h,color,p,speed] of windows) {
+      const a = sin(t*speed + p);
+      if (a < .55) continue;
+      ctx.globalAlpha = a; ctx.fillStyle = color; ctx.fillRect(x-.5,y-.5,w+1,h+1);
+    }
+    for (const [x,y,p] of beacons) {
+      const a = Math.max(0,sin(t*2.6+p))**4;
+      glow(red,x,y,20,20,a); glow(white,x,y,4,4,a);
+    }
+    // The lighthouse lamp sweeps around.
+    const beam = Math.max(0,sin(t*.8))**6;
+    glow(gold,1714,478,26 + 130*beam,18 + 14*beam,.55 + .45*beam);
+    // Headlights and tail lights cross the bridge. A pulse of neon runs over the arch.
+    for (const [start,speed,back] of cars) {
+      const u = (start + t*speed) % 1, span = bridge.right - bridge.left + 130;
+      const x = bridge.left - 65 + span*(back ? 1-u : u);
+      glow(back ? red : gold,x,bridge.deck-3,13,5,.95); glow(white,x,bridge.deck-3,4,2.4,.8);
+    }
+    for (let i = 0; i < 24; i++) {
+      const x = bridge.left + (bridge.right-bridge.left)*((t*.19 - i*.007 + 1) % 1);
+      glow(cyan,x,archY(x),15,15,.55*(1-i/24));
+    }
+    glow(cyan,480,shore,560,5,.75); glow(pink,1440,shore,560,5,.75);
+
+    if (holiday) for (const [x,y,z,p] of flakes)
+      glow(white,(x + 26*sin(t*.6+p) + t*9*z) % W,(y + t*62*z) % H,3.6*z,3.6*z,.85);
+    const age = t - party;
+    if (age < 11) for (const { at, x, y, tile, rays } of bursts) {
+      const u = age - at;
+      if (u < 0 || u > 1.9) continue;
+      const spread = 1 - Math.exp(-2.9*u), fade = (1 - u/1.9)**1.4;
+      glow(tile,x,y,200,200,.4*Math.max(0,1-u*2.4));
+      for (const [a,r] of rays) glow(tile, x + Math.cos(a)*r*spread, y + sin(a)*r*spread + 46*u*u, 8, 8, fade);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    // The near bank: a dark ledge under the links.
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#0a0322'; ctx.fillRect(0,quay,W,H-quay);
+    ctx.fillStyle = '#3c1466'; ctx.fillRect(0,quay,W,3);
+    ctx.fillStyle = '#d23bb0'; ctx.fillRect(0,quay+3,W,1.5);
+    ctx.globalAlpha = 1;
   }
 
-  // Two short bursts of pixel confetti at go-live, clear of the time and links.
-  const confetti = Array.from({length: 160}, (_,i) => ({
-    side: i%2 ? 1 : -1, delay: rand()*.36, up: 220+rand()*368, vx: 45+rand()*266,
-    spin: rand()*13+6, size: 3+rand()*6, color: [mint,'#b28cff','#ff71dd','#fff1ab','#ffffff'][i%5]
-  }));
-  function celebrate(age) {
-    if (age>3.1) return;
-    for (const {side,delay,up,vx,spin,size,color} of confetti) {
-      const u = age-delay;
-      if (u<0) continue;
-      const x = (side<0 ? -5 : width+5) - side*vx*(1-Math.exp(-1.42*u)) + 15*Math.sin(u*spin*.4);
-      const y = 537 - up*u + 236*u*u;
-      if (y>height+10) continue;
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.rotate(u*spin);
-      ctx.globalAlpha = Math.min(1,(3.1-age)*2.5);
-      ctx.fillStyle = color;
-      ctx.fillRect(-size/2,-size*.3,size,size*.65*Math.cos(u*spin*.59));
-      ctx.restore();
-    }
-  }
-
-  let frame, last, next;
-  function draw(now) {
-    if (now >= next-1) {
+  let frameId, last, next;
+  function frame(now) {
+    if (now >= next - 1) {
       time += Math.min(.1,(now-last)/1000);
       last = now;
       next = Math.max(now + 1000/60, next + 1000/30);
-      ctx.clearRect(0,0,width,height);
-      ctx.globalCompositeOperation = 'lighter';
-      signs(time);
-      weather(time);
-      ctx.globalAlpha = 1;
-      traffic(ctx,time);
-      celebrate(time-celebration);
+      draw();
     }
-    frame = requestAnimationFrame(draw);
+    frameId = requestAnimationFrame(frame);
   }
-  function syncMotion() {
-    cancelAnimationFrame(frame);
-    if (motion.matches) ctx.clearRect(0,0,width,height);
-    if (motion.matches || document.hidden) return;
+  function sync() {
+    cancelAnimationFrame(frameId);
+    draw(); // A still picture remains with motion turned off.
+    if (!ANIMATE_CITY || motion.matches || document.hidden) return;
     last = next = performance.now();
-    frame = requestAnimationFrame(draw);
+    frameId = requestAnimationFrame(frame);
   }
-  motion.addEventListener('change',syncMotion);
-  document.addEventListener('visibilitychange',syncMotion);
-  syncMotion();
+  motion.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  sync();
 })();
-
 </script>
 </body>
 </html>

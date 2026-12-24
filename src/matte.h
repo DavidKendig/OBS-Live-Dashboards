@@ -16,7 +16,9 @@ class Matte {
 public:
     explicit Matte(bool gpu);
     ~Matte();
-    std::string process(const std::vector<uint8_t>& bgra);
+    // Head only keeps the face, hair and headset. faceFound says whether it has seen a face.
+    std::string process(const std::vector<uint8_t>& bgra, bool headOnly = false);
+    bool faceFound() const;
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;

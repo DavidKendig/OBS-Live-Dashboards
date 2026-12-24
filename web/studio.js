@@ -4,8 +4,8 @@
 const el = id => document.getElementById(id);
 const modes = [...document.querySelectorAll('[data-mode]')];
 const sliders = ['zoom','x','y','edge'];
-const toggles = ['mirror','lightning'];
-const defaults = {zoom:100,x:0,y:0,edge:10,weather:'auto',mirror:false,lightning:true};
+const toggles = ['mirror','lightning','head'];
+const defaults = {zoom:100,x:0,y:0,edge:10,weather:'auto',mirror:false,lightning:true,head:true};
 let initialized = false, running = false, changing = false;
 let weather = 'auto', listKey = '', url, message = '', shownScene = '', edits = 0;
 const copyTimers = new Map();
@@ -23,6 +23,7 @@ function show(state) {
   if (!initialized) {
     initialized = true;
     url = state.url;
+    el('stage').dataset.pages = url.replace(/obs$/, 'dashboards/');
     for (const [id, text] of Object.entries(setupText(state.program)))
       el(id).onclick = () => copy(el(id), text);
     el('copyBtn').disabled = false;
@@ -100,12 +101,18 @@ function labels() {
   }
   for (const button of modes) button.setAttribute('aria-pressed',button.dataset.mode === weather);
   el('lightning').disabled = weather === 'off';
-  el('motion').textContent = weather === 'off' ? 'Still image' : 'Animated citadel';
+  const background = el('background').value;
+  for (const item of document.querySelectorAll('[data-for]')) item.hidden = item.dataset.for !== background;
+  el('backgroundNote').hidden = background === 'poe2';
+  el('backgroundNote').textContent = background === 'none' ?
+    'OBS receives only you, over any other source.' :
+    'Plays behind you without the countdown.';
 }
 function load(scene) {
   for (const key of sliders) el(key).value = scene[key];
   for (const key of toggles) el(key).checked = scene[key];
   weather = scene.weather;
+  el('background').value = scene.background;
   labels();
 }
 let pending, saving = false;
@@ -113,7 +120,7 @@ async function save() {
   ++edits;
   shownScene = '';
   labels();
-  pending = {weather};
+  pending = {weather, background:el('background').value};
   for (const key of sliders) pending[key] = el(key).valueAsNumber;
   for (const key of toggles) pending[key] = el(key).checked;
   if (saving) return;
@@ -133,9 +140,10 @@ async function save() {
 
 el('toggle').onclick = () => command(running ? 'stop' : 'start');
 el('scan').onclick = () => command('refresh');
-for (const key of [...sliders,...toggles]) el(key).oninput = save;
+for (const key of [...sliders,...toggles,'background']) el(key).oninput = save;
 for (const button of modes) button.onclick = () => { weather = button.dataset.mode; save(); };
-el('resetBtn').onclick = () => { load(defaults); save(); };
+// Resetting the picture keeps the chosen dashboard.
+el('resetBtn').onclick = () => { load({...defaults, background:el('background').value}); save(); };
 el('info').onclick = () => el('instructions').showModal();
 for (const button of document.querySelectorAll('[data-close]'))
   button.onclick = () => button.closest('dialog').close();

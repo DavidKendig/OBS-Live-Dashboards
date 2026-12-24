@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 David Kendig
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "matte.h"
+#include "head.h"
 #include <windows.h>
 #include <wincodec.h>
 #include <wrl/client.h>
@@ -80,6 +81,8 @@ struct Matte::Impl {
     std::vector<float> rgb = std::vector<float>(3 * maskBytes);
     float zero = 0, ratio = 0.5f;
     std::vector<Ort::Value> inputs;
+    std::unique_ptr<Head> head;
+    bool faceFound = false;
 
     explicit Impl(bool gpu) {
         env.DisableTelemetryEvents();
@@ -103,7 +106,7 @@ struct Matte::Impl {
         inputs.push_back(Ort::Value::CreateTensor<float>(cpu, &ratio, 1, one, 1));
     }
 
-    std::string process(const std::vector<uint8_t>& bgra) {
+    std::string process(const std::vector<uint8_t>& bgra, bool headOnly) {
         if (bgra.size() != width * height * 4) throw std::runtime_error("Unexpected webcam frame size.");
         // Average 2x2 BGRA samples into planar RGB. RVM refines at 960x540
         // with the recurrent network operating at 480x270.
@@ -127,11 +130,16 @@ struct Matte::Impl {
         std::string packet(maskBytes, '\0');
         for (int i=0; i<maskBytes; ++i)
             packet[i] = static_cast<char>(static_cast<uint8_t>(std::clamp(alpha[i]*255.f + .5f, 0.f, 255.f)));
+        // Trim before encoding, so that the body never leaves this process either.
+        if (!headOnly) head.reset();
+        else if (!head) head = std::make_unique<Head>();
+        faceFound = head && head->isolate(packet, rgb);
         jpeg.append(packet, bgra.data());
         return packet;
     }
 };
 Matte::Matte(bool gpu) : impl_(std::make_unique<Impl>(gpu)) {}
 Matte::~Matte() = default;
-std::string Matte::process(const std::vector<uint8_t>& bgra) { return impl_->process(bgra); }
+std::string Matte::process(const std::vector<uint8_t>& bgra, bool headOnly) { return impl_->process(bgra, headOnly); }
+bool Matte::faceFound() const { return impl_->faceFound; }
 }

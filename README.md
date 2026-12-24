@@ -23,11 +23,16 @@ The post-stream screen stays up for the rest of the day and for at least six hou
 2. Choose **Copy source URL** on this tab and add it to OBS as a **Browser** source at **1920 × 1080** and **30 fps**. The app shows **Source connected** when OBS is reading the feed.
 3. Check the preview before going live. Use OBS for your microphone, game audio, recording and streaming.
 
+Under **Dashboard**, choose what appears behind you. The source URL stays the same, and OBS follows the change.
+
+- **Path of Exile 2**, **Twitch Game Night** and **Twitch Rochester Skyline** play the dashboard's animated artwork without its countdown and links.
+- **Transparent (no background)** sends only you to OBS. Place the source above your game capture or another scene. **Head only** follows your face and hides everything below your chin. Turn it off to show your whole outline. The checkerboard in the preview marks the see-through area.
+
 **Stop camera** releases the webcam and removes the person from the output. The background keeps running. Closing the app also ends capture. The app always opens with the camera off.
 
 - **Mirror video**, **Zoom**, **X axis** and **Y axis** apply to the person. X moves left and right, and Y moves down and up. The backdrop stays in place. Zoom in before moving up to keep the bottom of the camera image out of view.
 - **Edge cleanup** removes faint areas along the cutout. Lower it if hair or clothing disappears. Good front lighting and separation from the wall help.
-- **Auto** follows the dashboard's seasonal weather and reduced motion preference. **Rain** and **Snow** pick an effect explicitly. **Still** pauses all motion. Lightning can be switched off separately.
+- The Path of Exile 2 backdrop has weather controls. **Auto** follows the dashboard's seasonal weather and reduced motion preference. **Rain** and **Snow** pick an effect explicitly. **Still** pauses all motion. Lightning can be switched off separately.
 - Double-click the preview to enlarge it. Press **Esc** to return. Adjustments persist locally. To change devices, stop capture and select another camera.
 
 ### Connect an AI assistant
@@ -50,7 +55,7 @@ For Claude Desktop and other MCP apps, add this to their configuration file and 
 | `list_dashboards` | Lists the dashboards and camera feed with their OBS URLs |
 | `set_schedule` | Sets the current stream, next stream and length |
 | `start_camera`, `stop_camera`, `refresh_cameras` | Controls the webcam |
-| `adjust_camera` | Sets X, Y, zoom, edge cleanup, mirror, weather and lightning |
+| `adjust_camera` | Sets the background, head only, X, Y, zoom, edge cleanup, mirror, weather and lightning |
 
 Keep the app window open. The assistant starts the program a second time with `--mcp`, which passes requests to the open app over stdin and stdout. The window shows changes as they happen and keeps any schedule edits you have not saved. A connected assistant can turn on your webcam. To disconnect every assistant, remove it from their settings. The key they use is in `.local/mcp.key`. Keep it private.
 
@@ -59,8 +64,9 @@ Keep the app window open. The assistant starts the program a second time with `-
 | Symptom | What to check |
 | --- | --- |
 | No camera or access denied | Check Windows Settings → Privacy & security → Camera → Let desktop apps access your camera. Close other apps or OBS capture sources using that webcam, then refresh the camera list. |
-| Only the citadel appears | Check **Start camera**, the lens cover, room lighting, and the preview. The model can miss people or misclassify parts of the room. Check the preview before broadcasting sensitive content. |
+| Only the background appears | Check **Start camera**, the lens cover, room lighting, and the preview. The model can miss people or misclassify parts of the room. Check the preview before broadcasting sensitive content. |
 | Blank or disconnected OBS source | Start OBS Live Dashboard first. Switch away from the scene and back or refresh the browser source in OBS. Use **Copy source URL** again if you changed the local key. |
+| Head only shows the whole outline | The app has not found a face yet. Look at the camera and check the lighting. |
 | Low frame rate | The lower-right status shows DirectML or CPU while active. CPU fallback can be slower. Reduce GPU load, minimize the app or use **Still**. |
 | Missing Windows components | Install the x64 Visual C++ runtime, Microsoft Edge WebView2 Runtime and, on Windows N, the Media Feature Pack. |
 
@@ -157,7 +163,7 @@ For a "Starting Soon" or "BRB" screen, make the Browser Source fill the entire c
 
 ## Local processing and files
 
-Media Foundation handles camera input. ONNX Runtime runs Robust Video Matting using DirectML with a CPU fallback. The C++ worker keeps recurrent state between frames and discards it on stop. It sends a masked full-size JPEG and corresponding 960 × 540 alpha plane together. The preview and OBS use the same canvas compositor. Slow readers skip to the latest frame. The app does not record video or capture audio.
+Media Foundation handles camera input. ONNX Runtime runs Robust Video Matting using DirectML with a CPU fallback. The C++ worker keeps recurrent state between frames and discards it on stop. For the head only view, the Windows face detector finds your face on this PC, and the outline carries it through frames where you look away. The worker sends a masked full-size JPEG and corresponding 960 × 540 alpha plane together. The preview and OBS use the same canvas compositor. Slow readers skip to the latest frame. The app does not record video or capture audio.
 
 The HTTP server listens only on `127.0.0.1:17863`. The source URL gives read access to the live output from this PC. The dashboard URLs share its private key. Keep them private along with `.local/output.key`, `OBS Live Dashboard.json`, and any OBS collection exports or backups containing it. The app uses a separate, temporary control URL. Camera settings are in `.local/scene.json` and the schedule is in `StreamSchedule.txt`. Keep the original output key across rebuilds to retain the OBS connection.
 
