@@ -215,16 +215,16 @@ Get-Content .local\test.txt
 
 ## Artwork
 
-The public GitHub repository leaves out image files. The app and dashboards still run without them and show plain backgrounds. To use your own artwork, add files at these paths. Git ignores them there.
+The public GitHub repository includes the Path of Exile 2 artwork, which the camera also uses. It leaves out the other image files. The app and dashboards still run without them and show plain backgrounds. To use your own artwork, add files at the paths marked as left out. Git ignores them there.
 
-| File | Used by |
-| --- | --- |
-| `assets/citadel.webp` | Path of Exile 2 dashboard and the camera backdrop |
-| `assets/poe2-logo.png` | Path of Exile 2 logo |
-| `assets/crimson-harbor.webp`, `assets/crimson-logo.webp` | Crimson Skies dashboard |
-| `assets/arcade.webp`, `assets/swamp-dog.webp` | Twitch dashboards |
-| `BRBTavern.png` | BRB Tavern, 1920 × 1080 |
-| `src/stream.ico` | App icon, read when building |
+| File | Used by | On GitHub |
+| --- | --- | --- |
+| `assets/citadel.webp` | Path of Exile 2 dashboard and the camera backdrop | Included |
+| `assets/poe2-logo.png` | Path of Exile 2 logo | Included |
+| `assets/crimson-harbor.webp`, `assets/crimson-logo.webp` | Crimson Skies dashboard | Left out |
+| `assets/arcade.webp`, `assets/swamp-dog.webp` | Twitch dashboards | Left out |
+| `BRBTavern.png` | BRB Tavern, 1920 × 1080 | Left out |
+| `src/stream.ico` | App icon, read when building | Left out |
 
 ## Credits
 
@@ -238,7 +238,7 @@ The camera backdrop comes from the Path of Exile 2 dashboard. Background removal
 
 ## License
 
-Copyright © 2026 David Kendig
+Copyright © 2026 David Kendig. See [NOTICE](NOTICE).
 
 OBS Live Dashboard is free software. You can redistribute it and modify it under the terms of version 3 of the [GNU Affero General Public License](LICENSE) as published by the Free Software Foundation. It comes with no warranty. If you run a modified version for others over a network, you must offer them its source code.
 
