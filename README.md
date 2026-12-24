@@ -15,7 +15,7 @@ Build it once with [`Build.ps1`](#build-and-check), then open **OBS Live Dashboa
 3. Choose **Save schedule**. All dashboards share it. Browser sources already open in OBS update within a few seconds.
 4. Choose **Copy source URL**. In OBS, add a **Browser** source, leave **Local file** unchecked, paste the URL and set **1920 × 1080**. Each dashboard has its own URL, and one source covers every phase.
 
-The post-stream screen stays up for the rest of the day and for at least six hours. After that the page returns to a plain countdown. The app must be running when OBS loads a copied URL. A page that is already loaded keeps counting if the app closes. HTML files added to this folder appear in the list the next time the app opens. BRB Tavern keeps its own ten-minute timer.
+The post-stream screen stays up for the rest of the day and for at least six hours. After that the page returns to a plain countdown. The app must be running when OBS loads a copied URL. A page that is already loaded keeps counting if the app closes. HTML files added to this folder appear in the list the next time the app opens.
 
 ### Livestream
 
@@ -85,30 +85,10 @@ For hosted pages, publish both supporting files and the `assets` folder alongsid
 
 ## Dashboards
 
-### Guild Wars 2 Dashboard (`GW2LivestreamDashboard.html`)
-A fantasy-themed dashboard inspired by Guild Wars 2, featuring a rotating background slideshow of concept art, gold accents, and the official GW2 logo.
-
-### HITMAN Dashboard (`HitmanLivestreamDashboard.html`)
-A sleek, tactical-themed dashboard with a crosshair target logo, scan line effects, red accent lighting, and barcode decorations.
-
-### Crimson Skies Dashboard ([`CrimsonSkiesLivestreamDashboard.html`](CrimsonSkiesLivestreamDashboard.html))
-The [Crimson Skies: High Road to Revenge logo](https://static.wikia.nocookie.net/logopedia/images/0/08/Crimson_Skies_Xbox.png/revision/latest?cb=20241008142310) sits above a brass-framed split-flap countdown. A formation of vintage racers banks over the harbor as a propeller spins, lights sweep from an airship, and fog drifts over the city. At the scheduled start the board lights up with **On air**.
-
-The scene runs offline with both shared schedule files beside the HTML. Its artwork is in `assets`. The typefaces and QR code are embedded. Set `ANIMATE_SKY = false` to stop the sky effects or `SHOW_QR = false` to hide the mobile link. The browser's reduced motion setting also stops the split-flap animations.
-
-### Path of Exile 2 Dashboard ([`PathOfExile2LivestreamDashboard.html`](PathOfExile2LivestreamDashboard.html))
-A storm rolls over a gothic citadel while braziers flicker, sparks rise, and a brass ring turns behind the [Path of Exile 2 logo](https://upload.wikimedia.org/wikipedia/fr/b/be/Path_of_Exile_2_Logo.png). The dashboard runs offline with artwork from `assets` plus embedded type and a QR code for Swamp Dog Livestreams on YouTube.
-
 ### Twitch / Game Night Dashboard ([`TwitchLivestreamDashboard.html`](TwitchLivestreamDashboard.html))
 Neon signs light up over a rainy arcade street as light trails race past the countdown. The timer ticks down above a segmented seconds bar, and pixel confetti appears when the scheduled broadcast starts. The equalizer bars are decorative and use no audio input.
 
 The artwork is in `assets`. The fonts and QR code are embedded. Keep both shared schedule files beside the HTML for offline use in OBS. Set `ANIMATE_CITY = false` to stop the street and weather effects or `SHOW_QR = false` to hide the QR code. The browser's reduced motion setting also stops the decorative animations around the timer and emblem.
-
-### Twitch Pre Show ([`TwitchPreShow.html`](TwitchPreShow.html))
-The Game Night street with a ring around the emblem that counts down the last ten seconds.
-
-### BRB Tavern ([`BRBTavern.html`](BRBTavern.html))
-A fantasy tavern break screen with its own ten-minute timer.
 
 ## Features
 
@@ -126,13 +106,13 @@ A fantasy tavern break screen with its own ten-minute timer.
 
 1. **Open OBS Studio** and select the scene where you want the dashboard (e.g., a "Starting Soon" or "Be Right Back" scene).
 2. In the **Sources** panel, click the **+** button and select **Browser**.
-3. Give the source a name (e.g., "GW2 Countdown") and click **OK**.
+3. Give the source a name (e.g., "Game Night Countdown") and click **OK**.
 4. In the Browser Source properties, choose **one** of the following methods:
 
 #### Option A: Local File (works without the app)
 
 1. Check the **Local file** checkbox.
-2. Click **Browse** and navigate to the `.html` file you want to use (e.g., `GW2LivestreamDashboard.html`).
+2. Click **Browse** and navigate to the `.html` file you want to use (e.g., `TwitchLivestreamDashboard.html`).
 3. Set the **Width** and **Height** to match your canvas resolution (e.g., `1920` x `1080`).
 4. Click **OK**.
 
@@ -143,7 +123,7 @@ Paste the URL copied from OBS Live Dashboard with **Local file** unchecked. The 
 If you host the HTML files on a web server or GitHub Pages:
 
 1. Leave the **Local file** checkbox unchecked.
-2. Paste the URL into the **URL** field (e.g., `https://yourdomain.com/GW2LivestreamDashboard.html`).
+2. Paste the URL into the **URL** field (e.g., `https://yourdomain.com/TwitchLivestreamDashboard.html`).
 3. Set the **Width** and **Height** to match your canvas resolution (e.g., `1920` x `1080`).
 4. Click **OK**.
 
@@ -174,19 +154,6 @@ For a "Starting Soon" or "BRB" screen, make the Browser Source fill the entire c
 - **Channel Links** — Update the YouTube, Rumble, and Twitch URLs and usernames in the HTML.
 - **QR Code** — Change the URL parameter in the QR code `img` tag to point to your own page.
 - **Colors & Fonts** — Modify the CSS `<style>` block to match your branding.
-- **Background Images** — (GW2 dashboard) Swap out the background slideshow image URLs.
-
-### Path of Exile 2 settings
-
-Open the HTML file in a text editor. The first script contains the settings.
-
-- **Scheduled stream** — Leave `COUNTDOWN_MINUTES = 0` to use the shared schedule.
-- **Background music** — Keep `Music/Cathedral of the Damned.wav` in the `Music` folder beside the PoE2 HTML. It loops while the scene is active and pauses when hidden. Adjust `MUSIC_VOLUME = 0.35` in the HTML, using `0` for silence or `1` for full volume. If a desktop browser blocks autoplay, click the dashboard once.
-- **Timer on scene load** — Set `COUNTDOWN_MINUTES = 5` for five minutes, or choose another duration. Enable **Refresh browser when scene becomes active** to restart the timer each time. Hosted pages also accept `?minutes=5`. This mode stays on **Live now** until reload.
-- **Effects** — Set `LIGHTNING = false` to disable the occasional lightning. The dashboard respects the browser's reduced motion preference and caps the weather animation at 30 FPS.
-- **QR code** — Set `SHOW_QR = false` to hide the embedded code. If you change the YouTube channel, replace the QR graphic as well.
-
-The Path of Exile 2 dashboard is an unofficial fan project. The logo belongs to Grinding Gear Games. The embedded Cinzel font includes its SIL Open Font License.
 
 ## Local processing and files
 
@@ -202,7 +169,7 @@ Close OBS Live Dashboard and any AI assistant connected to it before rebuilding.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
 ```
 
-The script fetches pinned packages and model weights on first build, checks their SHA-256 hashes, builds C++20 for x64 and stages the executable and DLLs here. The webcam pipeline runs without Python. The downloaded packages are cached in `deps`. Run `tools/Import-Dashboard.ps1` to refresh the camera weather from the Path of Exile 2 dashboard. Run `tools/Setup-OBS.ps1` to export a scene collection with the camera source for **Scene Collection → Import** in OBS.
+The script fetches pinned packages and model weights on first build, checks their SHA-256 hashes, builds C++20 for x64 and stages the executable and DLLs here. The webcam pipeline runs without Python. The downloaded packages are cached in `deps`. Run `tools/Import-Dashboard.ps1` to refresh the camera weather animation. Run `tools/Setup-OBS.ps1` to export a scene collection with the camera source for **Scene Collection → Import** in OBS.
 
 With the app closed, use these local diagnostic commands. The first checks the server, dashboards, device enumeration, CPU and DirectML using synthetic data. The second briefly turns on the first camera and exercises the output endpoint. Both write only a text report to `.local/test.txt`.
 
@@ -215,21 +182,17 @@ Get-Content .local\test.txt
 
 ## Artwork and music
 
-The public GitHub repository includes the Path of Exile 2 artwork, which the camera also uses. It leaves out the other image files and the music. The app and dashboards still run without them and show plain backgrounds. To use your own artwork, add files at the paths marked as left out. Git ignores them there.
+The public GitHub repository includes the camera backdrop but leaves out most other image files and the music. The app and dashboards still run without them and show plain backgrounds. To use your own artwork, add files at the paths marked as left out. Git ignores them there.
 
 | File | Used by | On GitHub |
 | --- | --- | --- |
-| `assets/citadel.webp` | Path of Exile 2 dashboard and the camera backdrop | Included |
-| `assets/poe2-logo.png` | Path of Exile 2 logo | Included |
-| `assets/crimson-harbor.webp`, `assets/crimson-logo.webp` | Crimson Skies dashboard | Left out |
-| `assets/arcade.webp`, `assets/swamp-dog.webp` | Twitch dashboards | Left out |
-| `BRBTavern.png` | BRB Tavern, 1920 × 1080 | Left out |
+| `assets/citadel.webp` | Camera backdrop | Included |
+| `assets/arcade.webp`, `assets/swamp-dog.webp` | Twitch / Game Night dashboard | Left out |
 | `src/stream.ico` | App icon, read when building | Left out |
-| `Music/Cathedral of the Damned.wav` | Path of Exile 2 dashboard music. It stays silent without the file. | Left out |
 
 ## Credits
 
-The camera backdrop comes from the Path of Exile 2 dashboard. Background removal uses [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) MobileNetV3 FP32. The upstream project is GPL-3.0. The C++ stack includes Microsoft ONNX Runtime, DirectML, WebView2, cpp-httplib and nlohmann/json. See [licenses](licenses/) for upstream terms and notices. Review those terms if distributing a build.
+Background removal uses [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) MobileNetV3 FP32. The upstream project is GPL-3.0. The C++ stack includes Microsoft ONNX Runtime, DirectML, WebView2, cpp-httplib and nlohmann/json. See [licenses](licenses/) for upstream terms and notices. Review those terms if distributing a build.
 
 ## Streaming Channels
 
@@ -245,4 +208,4 @@ OBS Live Dashboard is free software. You can redistribute it and modify it under
 
 The license covers this project's own code. Third-party components keep their own terms, listed under [Credits](#credits). The embedded fonts use the SIL Open Font License. Game names, logos and artwork belong to their owners and are not licensed here.
 
-**Disclaimer:** The Guild Wars 2 dashboard is a fan project and is not affiliated with ArenaNet or NCSOFT. Guild Wars 2 content and assets are trademarks of ArenaNet, LLC. The HITMAN dashboard uses the HITMAN logo and is not affiliated with IO Interactive. The Crimson Skies dashboard is a fan project and is not affiliated with Microsoft; Crimson Skies is a trademark of Microsoft Corporation.
+**Disclaimer:** This is an unofficial fan project. It is not affiliated with or endorsed by the owners of any game names, logos or artwork in this repository. Those remain the property of their owners.
