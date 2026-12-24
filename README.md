@@ -213,9 +213,9 @@ Start-Process '.\OBS Live Dashboard.exe' -ArgumentList '--camera-test' -WindowSt
 Get-Content .local\test.txt
 ```
 
-## Artwork
+## Artwork and music
 
-The public GitHub repository includes the Path of Exile 2 artwork, which the camera also uses. It leaves out the other image files. The app and dashboards still run without them and show plain backgrounds. To use your own artwork, add files at the paths marked as left out. Git ignores them there.
+The public GitHub repository includes the Path of Exile 2 artwork, which the camera also uses. It leaves out the other image files and the music. The app and dashboards still run without them and show plain backgrounds. To use your own artwork, add files at the paths marked as left out. Git ignores them there.
 
 | File | Used by | On GitHub |
 | --- | --- | --- |
@@ -225,6 +225,7 @@ The public GitHub repository includes the Path of Exile 2 artwork, which the cam
 | `assets/arcade.webp`, `assets/swamp-dog.webp` | Twitch dashboards | Left out |
 | `BRBTavern.png` | BRB Tavern, 1920 × 1080 | Left out |
 | `src/stream.ico` | App icon, read when building | Left out |
+| `Music/Cathedral of the Damned.wav` | Path of Exile 2 dashboard music. It stays silent without the file. | Left out |
 
 ## Credits
 

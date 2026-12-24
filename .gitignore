@@ -16,7 +16,9 @@
 .vs/
 __pycache__/
 *.pyc
-# Artwork stays out of the public repository. See Artwork in README.md.
+# Artwork and music stay out of the public repository. See README.md.
+*.wav
+*.mp3
 *.png
 *.jpg
 *.jpeg

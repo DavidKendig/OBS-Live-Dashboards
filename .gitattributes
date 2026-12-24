@@ -1,2 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Embedded fonts make these pages far larger than their code. Leave them out of
+# the language statistics so that the C++ app shows up.
+CrimsonSkiesLivestreamDashboard.html linguist-detectable=false
+PathOfExile2LivestreamDashboard.html linguist-detectable=false
+TwitchLivestreamDashboard.html linguist-detectable=false
+TwitchPreShow.html linguist-detectable=false
