@@ -1,0 +1,16 @@
+// Swamp Dog Games livestream schedule (Eastern time)
+// Edit the three settings below, save, then refresh the OBS Browser Source.
+// Keep the quotation marks around the times.
+
+Start = "2026-12-24 9:00 PM"
+Next = "2026-12-29 8:30 PM"
+LiveMinutes = 15
+
+// For two specific broadcasts, replace the settings above using this format.
+// Start = "2026-12-15 12:00 PM"
+// Next = "2026-12-16 8:30 PM"
+//
+// A time alone in Start means today. With Next empty, it repeats daily.
+// For one broadcast only, include the date in Start and leave Next empty.
+// A time alone in Next means the day after Start. Use dates for a fixed pair.
+// LiveMinutes is how long each broadcast shows as live.

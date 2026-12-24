@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: 2026 David Kendig
+// SPDX-License-Identifier: AGPL-3.0-only
+#include <windows.h>
+#ifdef HAS_ICON
+101 ICON "stream.ico"
+#endif
+
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "OBS Live Dashboard"
+      VALUE "ProductName", "OBS Live Dashboard"
+      VALUE "LegalCopyright", "Copyright (C) 2026 David Kendig. AGPL-3.0-only."
+      VALUE "ProductVersion", "1.0.0"
+      VALUE "FileVersion", "1.0.0"
+      VALUE "OriginalFilename", "OBS Live Dashboard.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

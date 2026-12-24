@@ -1,0 +1,25 @@
+/build/
+/deps/
+/models/*.onnx
+/models/*.download
+/.local/
+/OBS Live Dashboard.json
+/OBS Live Dashboard.json.*.tmp
+/OBS Live Dashboard.exe.WebView2/
+/StreamSchedule.txt.tmp
+/logs/
+*.log
+*.exe
+*.dll
+*.pdb
+*.ilk
+.vs/
+__pycache__/
+*.pyc
+# Artwork stays out of the public repository. See Artwork in README.md.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico

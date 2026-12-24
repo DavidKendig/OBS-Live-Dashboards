@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 David Kendig
+     SPDX-License-Identifier: AGPL-3.0-only -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -433,8 +435,9 @@
 
   <!-- Event info -->
   <div class="event-info">
-    <div class="time" id="event-time">9:00 PM EST — Every Tuesday</div>
+    <div class="time" id="event-time"></div>
     <div class="date" id="event-date"></div>
+    <div class="date" id="upcoming" hidden></div>
   </div>
 
   <!-- Live badge (hidden until countdown ends) -->
@@ -468,116 +471,25 @@
 
 <div class="footer"><a href="https://swampdoggames.com" target="_blank" style="color: #ffffff; text-decoration: none;">SwampDogGames.com</a></div>
 
+<script src="stream-schedule.js"></script>
 <script>
-  // Convert a date in ET to a proper JS Date (handles EST/EDT automatically)
-  function etToLocal(year, month, day, hour) {
-    const targetStr = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}T${String(hour).padStart(2,'0')}:00:00`;
-    const tempDate = new Date(targetStr + 'Z');
-    const etOnTarget = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York',
-      timeZoneName: 'shortOffset'
-    }).formatToParts(tempDate);
-    const tzPart = etOnTarget.find(p => p.type === 'timeZoneName').value;
-    const offsetHours = parseInt(tzPart.replace('GMT', ''));
-    const targetUTC = tempDate.getTime() - (offsetHours * 3600000);
-    return new Date(targetUTC);
-  }
-
-  // Get current date parts in Eastern time
-  function getETNow() {
-    const now = new Date();
-    const eastern = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York',
-      year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', second: '2-digit',
-      hour12: false, weekday: 'short'
-    }).formatToParts(now);
-    const p = {};
-    eastern.forEach(part => p[part.type] = part.value);
-    return {
-      year: parseInt(p.year),
-      month: parseInt(p.month),
-      day: parseInt(p.day),
-      weekday: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),
-      hour: parseInt(p.hour),
-      now: now
-    };
-  }
-
-  // Get today at 9 PM Eastern
-  function getToday9PM() {
-    const et = getETNow();
-    return etToLocal(et.year, et.month, et.day, 21);
-  }
-
-  // Get next Tuesday at 9 PM Eastern
-  function getNextTuesday9PM() {
-    const et = getETNow();
-    const daysUntilTuesday = (2 - et.weekday + 7) % 7 || 7;
-    const next = new Date(et.year, et.month - 1, et.day + daysUntilTuesday);
-    return etToLocal(next.getFullYear(), next.getMonth() + 1, next.getDate(), 21);
-  }
-
-  let targetTime = getToday9PM();
-
-  // Display formatted date and schedule label
-  const dateEl = document.getElementById('event-date');
-  const eventTimeEl = document.getElementById('event-time');
-  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-  dateEl.textContent = targetTime.toLocaleDateString('en-US', options);
-  eventTimeEl.textContent = '9:00 PM EST — Every Tuesday';
-
-  const daysEl = document.getElementById('days');
-  const hoursEl = document.getElementById('hours');
-  const minutesEl = document.getElementById('minutes');
-  const secondsEl = document.getElementById('seconds');
-  const countdownEl = document.getElementById('countdown');
-  const liveBadge = document.getElementById('live-badge');
-  const subtitleEl = document.querySelector('.subtitle');
-
-  let prevD = '', prevH = '', prevM = '', prevS = '';
-
-  function updateCountdown() {
-    const now = new Date();
-    const diff = targetTime - now;
-
-    if (diff <= 0) {
-      const hoursPast = Math.abs(diff) / 3600000;
-
-      if (hoursPast < 1) {
-        // LIVE STATE: 0–1 hour after stream start
-        countdownEl.style.display = 'none';
-        subtitleEl.textContent = 'The Contract Is Active';
-        liveBadge.classList.add('visible');
-        eventTimeEl.textContent = '';
-        return;
-      } else {
-        // AFTER STREAM STATE: 1+ hours — show next Tuesday
-        targetTime = getNextTuesday9PM();
-        dateEl.textContent = targetTime.toLocaleDateString('en-US', options);
-        eventTimeEl.textContent = '9:00 PM EST — Next Tuesday';
-        countdownEl.style.display = 'flex';
-        subtitleEl.textContent = 'Stream Commencing In';
-        liveBadge.classList.remove('visible');
-      }
+  StreamSchedule.watch(view => {
+    const live = view.state === 'live';
+    if (view.changed) {
+      document.querySelector('.subtitle').textContent = {
+        countdown: 'Stream Commencing In', after: 'Next Broadcast In', live: 'The Contract Is Active',
+        ended: 'Thanks for Watching', unavailable: 'Schedule Pending'
+      }[view.state];
+      document.getElementById('countdown').style.display = live || view.finished ? 'none' : 'flex';
+      document.getElementById('live-badge').classList.toggle('visible', live);
+      document.getElementById('event-time').textContent = view.finished ? 'Next broadcast to be announced' : view.time;
+      document.getElementById('event-date').textContent = view.date;
+      const upcoming = document.getElementById('upcoming');
+      upcoming.textContent = view.upcoming;
+      upcoming.hidden = !view.upcoming;
     }
-
-    const d = String(Math.floor(diff / 86400000)).padStart(2, '0');
-    const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-    const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-
-    if (d !== prevD) { daysEl.textContent = d; daysEl.classList.remove('flip'); void daysEl.offsetWidth; daysEl.classList.add('flip'); prevD = d; }
-    if (h !== prevH) { hoursEl.textContent = h; hoursEl.classList.remove('flip'); void hoursEl.offsetWidth; hoursEl.classList.add('flip'); prevH = h; }
-    if (m !== prevM) { minutesEl.textContent = m; minutesEl.classList.remove('flip'); void minutesEl.offsetWidth; minutesEl.classList.add('flip'); prevM = m; }
-    if (s !== prevS) { secondsEl.textContent = s; secondsEl.classList.remove('flip'); void secondsEl.offsetWidth; secondsEl.classList.add('flip'); prevS = s; }
-
-    requestAnimationFrame(updateCountdown);
-  }
-
-  updateCountdown();
-  // Ensure it keeps running
-  setInterval(() => requestAnimationFrame(updateCountdown), 1000);
+    if (!live && !view.finished) StreamSchedule.digits(view, true);
+  });
 </script>
 
 </body>

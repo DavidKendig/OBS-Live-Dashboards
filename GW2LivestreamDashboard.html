@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 David Kendig
+     SPDX-License-Identifier: AGPL-3.0-only -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -492,7 +494,7 @@
 
         <div class="hero-content">
             <img src="https://wiki.guildwars2.com/images/d/df/GW2Logo_new.png" alt="Guild Wars 2" class="logo">
-            <p class="tagline">Live Every Tuesday</p>
+            <p class="tagline" data-schedule></p>
             
             <div class="countdown-container">
                 <h2 class="countdown-title">Next Livestream</h2>
@@ -521,7 +523,8 @@
                         <span class="countdown-label">Seconds</span>
                     </div>
                 </div>
-                            </div>
+                <p class="stream-info" hidden></p>
+            </div>
 
             <!-- Stream Channels -->
             <div class="stream-channels">
@@ -565,6 +568,7 @@
         <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://gw2live.swampdoggames.com&bgcolor=0a0a0a&color=c9a959" alt="QR Code" class="qr-code">
     </div>
 
+    <script src="stream-schedule.js"></script>
     <script>
         // Christmas Snow Effect - runs Dec 18 - Jan 1
         function isChristmasSeason() {
@@ -655,114 +659,7 @@
 
         setInterval(nextSlide, 8000);
 
-        // Countdown Timer to 9 PM Eastern today
-        // Helper: get current Eastern Time parts using Intl (handles EST/EDT automatically)
-        function getEasternNow() {
-            const now = new Date();
-            const parts = {};
-            new Intl.DateTimeFormat('en-US', {
-                timeZone: 'America/New_York',
-                year: 'numeric', month: '2-digit', day: '2-digit',
-                hour: '2-digit', minute: '2-digit', second: '2-digit',
-                hour12: false, weekday: 'short'
-            }).formatToParts(now).forEach(p => { parts[p.type] = p.value; });
-            return {
-                year: +parts.year,
-                month: +parts.month - 1,
-                day: +parts.day,
-                hour: +parts.hour === 24 ? 0 : +parts.hour,
-                minute: +parts.minute,
-                second: +parts.second,
-                weekday: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.weekday.replace(',', ''))
-            };
-        }
-
-        function getToday9PM() {
-            const et = getEasternNow();
-
-            // Build 9 PM Eastern for today
-            const y = et.year;
-            const m = String(et.month + 1).padStart(2, '0');
-            const d = String(et.day).padStart(2, '0');
-            const targetDate = new Date(`${y}-${m}-${d}T21:00:00`);
-            const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: 'America/New_York',
-                timeZoneName: 'shortOffset'
-            });
-            const tzParts = formatter.formatToParts(targetDate);
-            const tzName = tzParts.find(p => p.type === 'timeZoneName').value;
-            const offsetHours = parseInt(tzName.replace('GMT', ''));
-            return new Date(Date.UTC(y, et.month, et.day, 21 - offsetHours, 0, 0));
-        }
-
-        function updateCountdown() {
-            const now = new Date();
-            const target = getToday9PM();
-            const diff = target - now;
-
-            const countdownEl = document.getElementById('countdown');
-            const liveIndicator = document.getElementById('live-indicator');
-
-            // Check if we're within the stream window (9 PM - 12 AM Eastern)
-            const et = getEasternNow();
-            const hour = et.hour;
-            const isLiveTime = hour >= 21 && hour < 22;
-            const isPostStreamTime = hour >= 22 && hour < 24;
-
-            // Function to get next Tuesday's date string
-            function getNextTuesdayDate() {
-                const next = new Date(Date.UTC(et.year, et.month, et.day));
-                const daysUntilTuesday = (2 - et.weekday + 7) % 7 || 7;
-                next.setUTCDate(next.getUTCDate() + daysUntilTuesday);
-                const options = { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' };
-                return next.toLocaleDateString('en-US', options);
-            }
-
-            if (isLiveTime) {
-                // 9 PM - 10 PM: Show "Let the Fun Begin!" indicator
-                countdownEl.classList.add('hidden');
-                liveIndicator.classList.add('active');
-                document.querySelector('.live-dot').style.display = 'block';
-                document.querySelector('.live-text').textContent = 'Let the Fun Begin!';
-                document.querySelector('.live-text').style.color = '#ff4444';
-                document.querySelector('.countdown-title').textContent = 'Now Livestreaming';
-                return;
-            } else if (isPostStreamTime) {
-                // 10 PM - Midnight: Show thanks message
-                countdownEl.classList.add('hidden');
-                liveIndicator.classList.add('active');
-                document.querySelector('.live-dot').style.display = 'none';
-                document.querySelector('.live-text').textContent = 'Thanks for Watching!';
-                document.querySelector('.live-text').style.color = '#c9a959';
-                document.querySelector('.countdown-title').textContent = 'Next Stream: ' + getNextTuesdayDate();
-                return;
-            } else {
-                countdownEl.classList.remove('hidden');
-                liveIndicator.classList.remove('active');
-                document.querySelector('.live-dot').style.display = 'block';
-                document.querySelector('.live-text').style.color = '#ff4444';
-                document.querySelector('.countdown-title').textContent = 'Next Livestream';
-            }
-
-            if (diff <= 0) {
-                setTimeout(updateCountdown, 1000);
-                return;
-            }
-
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-            document.getElementById('days').textContent = String(days).padStart(2, '0');
-            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
-            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
-            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
-        }
-
-        // Update countdown every second
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
+        StreamSchedule.standard('Next Livestream', '#c9a959');
     </script>
 </body>
 </html>
