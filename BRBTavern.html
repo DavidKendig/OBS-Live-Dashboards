@@ -142,34 +142,19 @@
             <div class="corner-bl"></div>
             <div class="corner-br"></div>
             <div class="timer-label">Returning In</div>
-            <div class="timer-display" id="countdown">10:00</div>
+            <div class="timer-display" id="countdown">&nbsp;</div>
         </div>
     </div>
 
+    <script src="brb-timer.js"></script>
     <script>
         const countdownEl = document.getElementById('countdown');
         const labelEl = document.querySelector('.timer-label');
-        let totalSeconds = 10 * 60; // 10 minutes
-
-        function updateDisplay() {
-            if (totalSeconds <= 0) {
-                countdownEl.textContent = "Let's Go!";
-                countdownEl.classList.add('finished');
-                labelEl.textContent = "We're Back!";
-                return;
-            }
-
-            const minutes = Math.floor(totalSeconds / 60);
-            const seconds = totalSeconds % 60;
-            countdownEl.textContent =
-                String(minutes).padStart(2, '0') + ':' +
-                String(seconds).padStart(2, '0');
-
-            totalSeconds--;
-            setTimeout(updateDisplay, 1000);
-        }
-
-        updateDisplay();
+        BreakTimer.watch(({state, time}) => {
+            labelEl.textContent = {idle: 'Returning', running: 'Returning In', done: "We're Back!"}[state];
+            countdownEl.textContent = {idle: 'Soon', running: time, done: "Let's Go!"}[state];
+            countdownEl.classList.toggle('finished', state !== 'running');
+        });
     </script>
 </body>
 </html>

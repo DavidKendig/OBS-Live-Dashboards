@@ -67,6 +67,7 @@ Json listDashboards() {
         if (!entry.is_regular_file() || entry.path().extension() != ".html") continue;
         const auto name = entry.path().filename().u8string();
         list.push_back({{"file", std::string(name.begin(), name.end())},
+            {"brb", isBreakScreen(entry.path().filename().string())},
             {"scheduled", readText(entry.path()).find("stream-schedule.js") != std::string::npos}});
     }
     return list;
@@ -164,6 +165,7 @@ struct Server::Impl {
         // the app folder, the schedule and the Music and assets folders.
         asset(view+"obs","output.html","text/html; charset=utf-8");
         asset(view+"dashboard","dashboard.html","text/html; charset=utf-8");
+        asset(view+"brb","dashboard.html","text/html; charset=utf-8");
         asset(admin+"studio","studio.html","text/html; charset=utf-8");
         // Artwork is optional. Pages fall back to plain backgrounds without it.
         http.Get("/citadel[.]webp", [](const Request&, Response& res) {
@@ -171,20 +173,23 @@ struct Server::Impl {
             catch (const std::exception&) { res.status = 404; }
         });
         asset("/stream-schedule[.]js","../stream-schedule.js","text/javascript; charset=utf-8");
-        for (auto name : {"weather","render","studio","schedule","dashboard"})
+        asset("/brb-timer[.]js","../brb-timer.js","text/javascript; charset=utf-8");
+        for (auto name : {"weather","render","studio","schedule","dashboard","brb","clock"})
             asset(std::string("/") + name + "[.]js", std::string(name)+".js", "text/javascript");
         for (auto name : {"stage","studio"})
             asset(std::string("/") + name + "[.]css", std::string(name)+".css","text/css");
         // Pages stay open in OBS while the app restarts. They reload after an update.
         std::string pageCode;
-        for (auto name : {"output.html","stage.css","weather.js","render.js","dashboard.html","dashboard.js"})
+        for (auto name : {"output.html","stage.css","weather.js","render.js","dashboard.html","dashboard.js","clock.js","../brb-timer.js"})
             pageCode += readAsset(name);
         version = std::to_string(std::hash<std::string>{}(pageCode));
         stream(view, true);
         stream(admin, false);
         http.Get(view+"current", [this](const Request& req, Response& res) {
-            res.set_content(Json{{"dashboard",engine.nextDashboard(req.get_param_value("shown"))}, {"version",version}}
-                .dump(-1,' ',true,Json::error_handler_t::replace), "application/json");
+            // Answer at once. OBS shares six connections between its sources, and the camera needs one.
+            auto current = engine.follow(req.get_param_value("feed") == "brb");
+            current["version"] = version;
+            res.set_content(current.dump(-1,' ',true,Json::error_handler_t::replace), "application/json");
         });
         schedule(pages);
         schedule(admin);
@@ -201,6 +206,7 @@ struct Server::Impl {
             auto state = engine.status();
             state["url"] = origin + view + "obs";
             state["dashboardUrl"] = origin + view + "dashboard";
+            state["brbUrl"] = origin + view + "brb";
             state["program"] = programPath();
             res.set_content(state.dump(-1,' ',true,Json::error_handler_t::replace), "application/json");
         });
@@ -258,6 +264,7 @@ void Server::test(bool camera) {
     get(app.admin+"studio");
     get(app.view+"obs");
     get(app.view+"dashboard");
+    get(app.view+"brb");
     get("/citadel.webp", std::filesystem::exists("assets/citadel.webp") ? 200 : 404);
     get(app.view+"state", 404);
     // Every dashboard loads with its schedule. Private files and controls do not.
@@ -285,12 +292,19 @@ void Server::test(bool camera) {
     check(tool(app.view, status) == 404, "Viewer must not run assistant tools.");
     check(tool(app.assistant, status, {{"Origin","https://example.com"}}) == 403, "Web pages must not run assistant tools.");
     check(tool(app.assistant, {{"name","adjust_camera"}, {"arguments",{{"x",51}}}}) == 400, "Out of range settings must be refused.");
-    check(Json::parse(get(app.view+"current")->body).contains("dashboard"), "OBS cannot follow the dashboard.");
-    check(Json::parse(get(app.admin+"state")->body).at("dashboardConnected"), "Dashboard reader did not register.");
-    for (auto file : {"missing.html", "README.md", "../index.html", "web/studio.html"}) {
-        rejected = client.Post(app.admin+"control", {{"Origin",origin}},
-            Json{{"action","dashboard"}, {"file",file}}.dump(), "application/json");
-        check(rejected && rejected->status == 400, "Only dashboards in the app folder can be picked.");
+    for (std::string feed : {"dashboard", "brb"})
+        check(Json::parse(get(app.view+"current?feed="+feed)->body).contains("page"), "OBS cannot follow the app.");
+    const auto readers = Json::parse(get(app.admin+"state")->body);
+    check(readers.at("dashboardConnected") && readers.at("brb").at("connected"), "OBS readers did not register.");
+    std::vector<Json> invalid{{{"action","brb"}, {"seconds",-1}}, {{"action","brb"}, {"seconds",10801}}};
+    for (auto file : {"missing.html", "BRBmissing.html", "README.md", "../index.html", "web/studio.html"})
+        for (auto action : {"dashboard", "brb"}) invalid.push_back({{"action",action}, {"file",file}});
+    // Each tab only takes its own pages.
+    for (auto& page : dashboards)
+        invalid.push_back({{"action",page.at("brb") ? "dashboard" : "brb"}, {"file",page.at("file")}});
+    for (auto& data : invalid) {
+        rejected = client.Post(app.admin+"control", {{"Origin",origin}}, data.dump(), "application/json");
+        check(rejected && rejected->status == 400, "Invalid pages and timers must be refused.");
     }
     auto denied = client.Post(app.view+"control", {{"Origin",origin}}, "{}", "application/json");
     check(denied && denied->status == 404, "Viewer must not have camera controls.");

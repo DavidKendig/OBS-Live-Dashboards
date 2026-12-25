@@ -34,9 +34,10 @@ Json clean(const Json& input) {
     };
 }
 constexpr auto dashboardFile = ".local/dashboard.txt";
+constexpr auto brbFile = ".local/brb.json";
 // Only web pages directly in the app folder.
-bool isDashboard(const std::string& name) {
-    return name.ends_with(".html") && name.find_first_of("/\\:") == std::string::npos && std::filesystem::is_regular_file(name);
+bool isPage(const std::string& name, bool brb) {
+    return isBreakScreen(name) == brb && name.ends_with(".html") && name.find_first_of("/\\:") == std::string::npos && std::filesystem::is_regular_file(name);
 }
 // Sample the unprocessed sensor image in memory. A dark lens and an empty
 // but well-lit chair both produce an empty matte, but need different advice.
@@ -56,7 +57,17 @@ Engine::Engine() : scene(clean(Json::object())) {
     if (std::ifstream in{".local/scene.json"}; in) {
         try { scene = clean(Json::parse(in)); } catch (const Json::exception&) {}
     }
-    if (std::ifstream in{dashboardFile}; !std::getline(in, dashboard) || !isDashboard(dashboard)) dashboard.clear();
+    if (std::ifstream in{dashboardFile}; !std::getline(in, dashboard) || !isPage(dashboard, false)) dashboard.clear();
+    brb = {{"screen",""}, {"ends",0}, {"seconds",0}};
+    if (std::ifstream in{brbFile}; in) {
+        // A break goes on while the app restarts.
+        try {
+            const auto saved = Json::parse(in);
+            brb = {{"screen",saved.at("screen").get<std::string>()}, {"ends",saved.at("ends").get<int64_t>()},
+                   {"seconds",saved.at("seconds").get<int>()}};
+        } catch (const Json::exception&) {}
+        if (!isPage(brb["screen"], true)) brb["screen"] = "";
+    }
     thread = std::thread(&Engine::worker, this);
 }
 Engine::~Engine() {
@@ -80,13 +91,16 @@ void Engine::clear() {
 }
 Json Engine::status() {
     std::lock_guard lock(mutex);
+    auto shownBrb = brb;
+    shownBrb["connected"] = Clock::now()-lastBrb < 2s;
     auto names = Json::array();
     for (auto& device : devices) names.push_back(utf8(device.name));
     return {{"cameras",names}, {"selected",selected}, {"scanning",rescan},
             {"active",live}, {"ready",image && Clock::now()-lastFrame < 1s},
             {"fps",fps}, {"backend",backend}, {"error",error}, {"notice",notice}, {"scene",scene},
             {"connected",Clock::now()-lastOutput < 2s},
-            {"dashboard",dashboard}, {"dashboardConnected",Clock::now()-lastDashboard < 2s}};
+            {"dashboard",dashboard}, {"dashboardConnected",Clock::now()-lastDashboard < 2s},
+            {"brb",shownBrb}};
 }
 void Engine::command(const Json& data) {
     std::lock_guard lock(mutex);
@@ -100,11 +114,28 @@ void Engine::command(const Json& data) {
         ++sequence;
     } else if (action == "dashboard") {
         const auto file = data.at("file").get<std::string>();
-        if (!isDashboard(file)) throw std::invalid_argument("No such dashboard.");
+        if (!isPage(file, false)) throw std::invalid_argument("No such dashboard.");
         if (dashboard == file) return;
         std::ofstream out(dashboardFile, std::ios::trunc);
         if (!(out << file).flush()) throw std::runtime_error("Cannot save the dashboard.");
         dashboard = file;
+    } else if (action == "brb") {
+        auto updated = brb;
+        if (data.contains("file")) {
+            updated["screen"] = data["file"].get<std::string>();
+            if (!isPage(updated["screen"], true)) throw std::invalid_argument("No such BRB screen.");
+        }
+        if (data.contains("seconds")) {
+            // Zero stops the timer.
+            const auto seconds = data["seconds"].get<int64_t>();
+            if (seconds < 0 || seconds > 180*60) throw std::invalid_argument("Choose a break of up to 180 minutes.");
+            const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+            updated["seconds"] = seconds;
+            updated["ends"] = seconds ? now + seconds*1000 : 0;
+        }
+        std::ofstream out(brbFile, std::ios::trunc);
+        if (!(out << updated.dump(2)).flush()) throw std::runtime_error("Cannot save the BRB screen.");
+        brb = std::move(updated);
     } else if (action == "start") {
         const int index = data.at("camera").get<int>();
         if (index < 0 || index >= static_cast<int>(devices.size()) || rescan)
@@ -127,11 +158,11 @@ Frame Engine::next(uint64_t previous, bool output) {
     auto current = (Clock::now() - lastFrame < 1s) ? image : nullptr;
     return {sequence, scene, current};
 }
-std::string Engine::nextDashboard(const std::string& shown) {
-    std::unique_lock lock(mutex);
-    lastDashboard = Clock::now();
-    changed.wait_for(lock, 500ms, [&]{ return dashboard != shown || exiting; });
-    return dashboard;
+Json Engine::follow(bool forBrb) {
+    std::lock_guard lock(mutex);
+    (forBrb ? lastBrb : lastDashboard) = Clock::now();
+    if (!forBrb) return {{"page",dashboard}, {"ends",0}};
+    return {{"page",brb["screen"]}, {"ends",brb["ends"]}};
 }
 void Engine::refresh() {
     auto found = cameras();

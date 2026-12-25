@@ -52,6 +52,7 @@ function show(state) {
   else status('status','Camera off');
   source('connection', state.connected);
   source('dashboardConnection', state.dashboardConnected);
+  source('brbConnection', state.brb.connected);
   const fps = state.ready && state.fps ? state.fps.toFixed(1) : '30';
   el('format').innerHTML = '1920 × 1080 <b>·</b> ' + fps + ' fps';
   el('engine').textContent = state.ready ?
@@ -65,7 +66,7 @@ async function poll() {
     if (!res.ok) throw new Error();
     const state = await res.json();
     show(state);
-    window.dispatchEvent(new CustomEvent('state', {detail:{asked, dashboard:state.dashboard}}));
+    window.dispatchEvent(new CustomEvent('state', {detail:{asked, state}}));
     // An AI assistant can adjust the picture too. Never replace edits in progress.
     const scene = JSON.stringify(state.scene);
     if (before === edits && !saving && scene !== shownScene) {
@@ -197,7 +198,7 @@ for (const tab of tabs) {
   tab.onclick = () => openTab(tab);
   tab.onkeydown = event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    const other = tabs[1 - tabs.indexOf(tab)];
+    const other = tabs.at((tabs.indexOf(tab) + (event.key === 'ArrowLeft' ? -1 : 1)) % tabs.length);
     openTab(other);
     other.focus();
   };

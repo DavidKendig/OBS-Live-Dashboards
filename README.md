@@ -2,7 +2,7 @@
 
 Copyright © 2026 David Kendig. Free software under the [GNU Affero General Public License v3.0](LICENSE).
 
-A Windows app for running a stream in **OBS Studio**. The **Pre/Post Stream** tab sets the broadcast times for a collection of themed countdown dashboards. The **Livestream** tab controls a webcam feed with the background removed. The dashboards also work on their own as OBS local files.
+A Windows app for running a stream in **OBS Studio**. The **Pre/Post Stream** tab sets the broadcast times for a collection of themed countdown dashboards. The **Livestream** tab controls a webcam feed with the background removed. The **BRB** tab runs the be right back screen and its timer. The **Chatstream** tab is a work in progress and does nothing yet. The dashboards also work on their own as OBS local files.
 
 ## Use the app
 
@@ -35,6 +35,31 @@ Under **Dashboard**, choose what appears behind you. The source URL stays the sa
 - The Path of Exile 2 backdrop has weather controls. **Auto** follows the dashboard's seasonal weather and reduced motion preference. **Rain** and **Snow** pick an effect explicitly. **Still** pauses all motion. Lightning can be switched off separately.
 - Double-click the preview to enlarge it. Press **Esc** to return. Adjustments persist locally. To change devices, stop capture and select another camera.
 
+### BRB
+
+1. Pick a **BRB screen**. The preview shows what OBS shows.
+2. Choose **Copy source URL** on this tab. In your BRB scene, add a **Browser** source, leave **Local file** unchecked, paste the URL and set **1920 × 1080**. You only do this once.
+3. Choose **5**, **10**, **15** or **20 min**, or enter a **Custom time** such as `12` or `7:30` and choose **Start**. The timer starts right away. Then switch to your BRB scene in OBS.
+
+Another quick time restarts the timer, and **Stop timer** leaves the screen up without a countdown. When time is up, the screen says so for 10 minutes. A running timer carries on if you close the app or pick another screen.
+
+#### Add a BRB screen
+
+Add a page to this folder with a name that starts with `BRB`, such as `BRBCampfire.html`, and reopen the app. It appears in the list as Campfire. Load `brb-timer.js` in the page to get the timer:
+
+```html
+<h1 id="time"></h1>
+<script src="brb-timer.js"></script>
+<script>
+  // state is idle, running or done. time is the countdown, such as 04:59.
+  BreakTimer.watch(({state, time}) => {
+    document.getElementById('time').textContent = {idle: 'Back soon', running: time, done: "We're back!"}[state];
+  });
+</script>
+```
+
+A BRB page also works in OBS as a local file without the app. It then counts down 10 minutes each time it loads.
+
 ### Connect an AI assistant
 
 The app includes an [MCP](https://modelcontextprotocol.io) server. Choose **Connect an AI assistant** at the bottom of the window to copy the setup with the right path filled in. For Claude Code it looks like this.
@@ -51,10 +76,11 @@ For Claude Desktop and other MCP apps, add this to their configuration file and 
 
 | Tool | What it does |
 | --- | --- |
-| `get_status` | Reads the schedule, its current phase and the camera state |
-| `list_dashboards` | Lists the dashboards, the picked one and the OBS URLs |
+| `get_status` | Reads the schedule, its current phase, the break timer and the camera state |
+| `list_dashboards` | Lists the dashboards, the picked one, the BRB screens and the OBS URLs |
 | `select_dashboard` | Picks the dashboard that OBS shows |
 | `set_schedule` | Sets the current stream, next stream and length |
+| `start_break`, `stop_break` | Runs the timer on the BRB screen |
 | `start_camera`, `stop_camera`, `refresh_cameras` | Controls the webcam |
 | `adjust_camera` | Sets the background, head only, X, Y, zoom, edge cleanup, mirror, weather and lightning |
 
@@ -142,10 +168,10 @@ If you host the HTML files on a web server or GitHub Pages:
 | **Height**         | `1080`                 |
 | **FPS**            | `30` (or match canvas) |
 | **Custom CSS**     | *(leave empty)*        |
-| **Shutdown source when not visible** | Checked |
-| **Refresh browser when scene becomes active** | Checked |
+| **Shutdown source when not visible** | Checked for local files, unchecked for URLs copied from the app |
+| **Refresh browser when scene becomes active** | Checked for local files, unchecked for URLs copied from the app |
 
-> **Tip:** Enabling "Refresh browser when scene becomes active" ensures the countdown timer resyncs every time you switch to the scene.
+> **Tip:** Sources that use a URL from the app stay in step by themselves. Leaving both options unchecked keeps the right page ready before you switch to the scene.
 
 ### Using as a Full-Screen Scene
 
@@ -166,7 +192,7 @@ For a "Starting Soon" or "BRB" screen, make the Browser Source fill the entire c
 
 Media Foundation handles camera input. ONNX Runtime runs Robust Video Matting using DirectML with a CPU fallback. The C++ worker keeps recurrent state between frames and discards it on stop. For the head only view, the Windows face detector finds your face on this PC, and the outline carries it through frames where you look away. The worker sends a masked full-size JPEG and corresponding 960 × 540 alpha plane together. The preview and OBS use the same canvas compositor. Slow readers skip to the latest frame. The app does not record video or capture audio.
 
-The HTTP server listens only on `127.0.0.1:17863`. The source URL gives read access to the live output from this PC. The dashboard URLs share its private key. Keep them private along with `.local/output.key`, `OBS Live Dashboard.json`, and any OBS collection exports or backups containing it. The app uses a separate, temporary control URL. Camera settings are in `.local/scene.json`, the picked dashboard is in `.local/dashboard.txt` and the schedule is in `StreamSchedule.txt`. Keep the original output key across rebuilds to retain the OBS connection.
+The HTTP server listens only on `127.0.0.1:17863`. The source URL gives read access to the live output from this PC. The dashboard URLs share its private key. Keep them private along with `.local/output.key`, `OBS Live Dashboard.json`, and any OBS collection exports or backups containing it. The app uses a separate, temporary control URL. Camera settings are in `.local/scene.json`, the picked dashboard is in `.local/dashboard.txt`, the BRB screen and timer are in `.local/brb.json` and the schedule is in `StreamSchedule.txt`. Keep the original output key across rebuilds to retain the OBS connection.
 
 ## Build and check
 
@@ -195,6 +221,7 @@ The public GitHub repository leaves out the image files, the music and the built
 | --- | --- | --- |
 | `assets/citadel.webp` | Path of Exile 2 dashboard and camera backdrop | Left out |
 | `assets/poe2-logo.png` | Path of Exile 2 dashboard | Left out |
+| `BRBTavern.png` | Tavern BRB screen | Left out |
 | `src/stream.ico` | App icon, read when building | Left out |
 
 ## Credits

@@ -1,10 +1,17 @@
 // SPDX-FileCopyrightText: 2026 David Kendig
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
-// The OBS page that follows the dashboard picked in the app.
+// The OBS pages that follow the app: /dashboard for the Pre/Post Stream tab and /brb for the BRB tab.
 (() => {
-  const nap = ms => new Promise(resolve => setTimeout(resolve, ms));
-  let shown = '', version;
+  const clock = new Worker('/clock.js');
+  const nap = ms => new Promise(resolve => { clock.onmessage = resolve; clock.postMessage(ms); });
+  const feed = location.pathname.split('/').pop();
+  let shown = '', ends = 0, version;
+  // Be right back screens ask for the break timer once they load. See brb-timer.js.
+  const tell = page => page.postMessage({type:'break', ends}, location.origin);
+  window.addEventListener('message', event => {
+    if (event.origin === location.origin && event.data === 'break?') tell(event.source);
+  });
   function show(file) {
     shown = file;
     // Drop a page that was still loading. Keep the current one until the next is ready.
@@ -29,14 +36,19 @@
   async function follow() {
     for (;;) {
       try {
-        // The app answers at once after a change. This keeps running while OBS shows another
-        // scene, so the right dashboard is ready before the switch back.
-        const res = await fetch('current?shown=' + encodeURIComponent(shown), {cache:'no-store',signal:AbortSignal.timeout(2500)});
+        // This keeps running while OBS shows another scene, so the right page is ready before
+        // the switch back.
+        const res = await fetch('current?feed=' + feed, {cache:'no-store',signal:AbortSignal.timeout(2500)});
         if (!res.ok) throw new Error('App closed');
         const current = await res.json();
         version ??= current.version;
         if (version !== current.version) { location.reload(); return; }
-        if (current.dashboard && current.dashboard !== shown) show(current.dashboard);
+        if (ends !== current.ends) {
+          ends = current.ends;
+          for (const frame of document.querySelectorAll('iframe')) tell(frame.contentWindow);
+        }
+        if (current.page && current.page !== shown) show(current.page);
+        await nap(250);
       } catch {
         // The dashboard on screen keeps running until the app is back.
         await nap(700);

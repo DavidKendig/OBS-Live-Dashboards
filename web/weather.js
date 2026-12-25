@@ -278,7 +278,7 @@
   let tick = 0, previousFrame, nextFrame, frameId;
   function frame(now) {
     if (now >= nextFrame - 1) {
-      const dt = Math.min((now - previousFrame) / 1000, .1);
+      const dt = Math.max(0, Math.min((now - previousFrame) / 1000, .1)); // The first frame can be early.
       tick += dt;
       previousFrame = now;
       nextFrame = Math.max(now, nextFrame + 1000 / 30);

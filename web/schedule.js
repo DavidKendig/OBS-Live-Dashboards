@@ -6,8 +6,7 @@
   const names = {
     PathOfExile2LivestreamDashboard: 'Path of Exile 2', GW2LivestreamDashboard: 'Guild Wars 2',
     HitmanLivestreamDashboard: 'HITMAN', CrimsonSkiesLivestreamDashboard: 'Crimson Skies',
-    TwitchRochesterDashboard: 'Twitch Rochester Skyline',
-    BRBTavern: 'BRB Tavern (break timer)'
+    TwitchRochesterDashboard: 'Twitch Rochester Skyline'
   };
   // A dashboard added to the folder later gets a readable name from its file.
   const title = file => {
@@ -164,9 +163,9 @@
   }
   picker.onchange = pick;
   // An AI assistant can pick one too. Ignore answers from before the latest pick here.
-  window.addEventListener('state', ({detail}) => {
-    const index = dashboards.findIndex(page => page.file === detail.dashboard);
-    if (picking || detail.asked < pickedAt || index < 0 || index === picker.selectedIndex) return;
+  window.addEventListener('state', ({detail:{asked, state}}) => {
+    const index = dashboards.findIndex(page => page.file === state.dashboard);
+    if (picking || asked < pickedAt || index < 0 || index === picker.selectedIndex) return;
     picker.selectedIndex = index;
     preview();
   });
@@ -184,7 +183,7 @@
       feedUrl = state.dashboardUrl;
       chosen = state.dashboard;
       const order = Object.keys(names), rank = file => (order.indexOf(file.replace(/[.]html$/, '')) + 1) || 99;
-      dashboards = list.sort((a, b) => rank(a.file) - rank(b.file) || a.file.localeCompare(b.file));
+      dashboards = list.filter(page => !page.brb).sort((a, b) => rank(a.file) - rank(b.file) || a.file.localeCompare(b.file));
     } catch {
       el('dashboardWarning').textContent = 'Could not load the dashboards. Reopen the app to try again.';
       el('dashboardWarning').hidden = false;

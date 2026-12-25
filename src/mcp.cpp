@@ -33,11 +33,11 @@ const Json& tools() {
         lightning["description"] = "Occasional lightning in the Path of Exile 2 backdrop.";
         head["description"] = "With the none background, show only the head instead of the whole person.";
         return Json::array({
-            tool("get_status", "Get status", "Read the stream schedule and its current phase, plus the webcam state, "
+            tool("get_status", "Get status", "Read the stream schedule and its current phase, the break timer, plus the webcam state, "
                  "available cameras and picture adjustments.", none, true),
             tool("list_dashboards", "List dashboards", "List the pre/post stream dashboards, the selected one and the URLs to paste "
                  "into an OBS Browser source (1920x1080, Local file unchecked). dashboard_url follows the selected dashboard. "
-                 "The url of a listed dashboard always shows that one. Also returns the camera feed URL. The URLs are private to this PC.",
+                 "The url of a listed dashboard always shows that one. Also returns the be right back screens and the camera feed URL. The URLs are private to this PC.",
                  none, true),
             tool("select_dashboard", "Select dashboard", "Pick the pre/post stream dashboard. OBS sources that use dashboard_url "
                  "switch to it right away, which can be on air.", object({
@@ -51,6 +51,12 @@ const Json& tools() {
                 {"length_minutes", {{"type","integer"}, {"minimum",15}, {"maximum",720}, {"multipleOf",15},
                     {"description","How long the current stream lasts before post-stream mode, in 15-minute steps."}}}
             }, {"current_stream","next_stream","length_minutes"}), false),
+            tool("start_break", "Start break", "Start the countdown on the be right back screen. OBS sources that use brb_url "
+                 "show it right away. This replaces a running break timer.", object({
+                {"minutes", range(1,180,"Length of the break in minutes.")},
+                {"screen", {{"type","string"}, {"description","File name of a be right back screen from list_dashboards. Defaults to the selected one."}}}
+            }, {"minutes"}), false),
+            tool("stop_break", "Stop break", "Stop the break timer. The be right back screen stays without a countdown.", none, false),
             tool("start_camera", "Start camera", "Turn on the physical webcam and send it to OBS with the background removed. "
                  "Only use this when the user asks for the camera.", object({
                 {"camera", {{"type","string"}, {"description","All or part of a camera name from get_status. Defaults to the selected camera."}}}
@@ -122,6 +128,12 @@ Json describeCamera(Engine& engine) {
             {"obs_connected",s["connected"]}, {"fps",s["fps"]}, {"adjustments",s["scene"]},
             {"error",s["error"]}, {"notice",s["notice"]}};
 }
+Json describeBreak(Engine& engine) {
+    const auto brb = engine.status().at("brb");
+    const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    const auto left = std::max<int64_t>(0, brb["ends"].get<int64_t>() - now) / 1000;
+    return {{"screen",brb["screen"]}, {"running",left > 0}, {"seconds_left",left}, {"obs_connected",brb["connected"]}};
+}
 // Poll the capture thread until it settles.
 template<class Done> Json settle(Engine& engine, std::chrono::seconds limit, Done done) {
     const auto until = std::chrono::steady_clock::now() + limit;
@@ -147,7 +159,13 @@ Json callTool(Engine& engine, std::mutex& scheduleMutex, const std::string& sour
 
     if (name == "get_status") {
         std::lock_guard lock(scheduleMutex);
-        return {{"schedule",describeSchedule()}, {"camera",describeCamera(engine)}};
+        return {{"schedule",describeSchedule()}, {"break",describeBreak(engine)}, {"camera",describeCamera(engine)}};
+    }
+    if (name == "start_break" || name == "stop_break") {
+        Json data{{"action","brb"}, {"seconds",name == "start_break" ? input.at("minutes").get<int>()*60 : 0}};
+        if (input.contains("screen")) data["file"] = input["screen"];
+        engine.command(data);
+        return describeBreak(engine);
     }
     if (name == "select_dashboard") {
         engine.command({{"action","dashboard"}, {"file",input.at("file")}});
@@ -155,14 +173,19 @@ Json callTool(Engine& engine, std::mutex& scheduleMutex, const std::string& sour
         return {{"selected",s["dashboard"]}, {"obs_connected",s["dashboardConnected"]}};
     }
     if (name == "list_dashboards") {
-        auto list = Json::array();
+        auto list = Json::array(), screens = Json::array();
         for (auto& page : listDashboards()) {
             const auto file = page.at("file").get<std::string>();
+            if (page.at("brb")) {
+                screens.push_back(file);
+                continue;
+            }
             list.push_back({{"file",file}, {"follows_schedule",page.at("scheduled")},
                             {"url",source + "dashboards/" + httplib::encode_uri_component(file)}});
         }
         return {{"dashboards",list}, {"selected",engine.status()["dashboard"]},
-                {"dashboard_url",source + "dashboard"}, {"camera_url",source + "obs"}};
+                {"dashboard_url",source + "dashboard"}, {"brb_screens",screens}, {"brb_url",source + "brb"},
+                {"camera_url",source + "obs"}};
     }
     if (name == "set_schedule") {
         const auto next = input.at("next_stream").get<std::string>();
@@ -204,7 +227,7 @@ constexpr auto modern = "2026-07-28";
 const Json versions = {modern, "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"};
 const Json serverInfo = {{"name","obs-live-dashboard"}, {"title","OBS Live Dashboard"}, {"version","1.0.0"}};
 constexpr auto instructions = "Controls the OBS Live Dashboard app on this PC: the stream schedule shown by countdown "
-    "dashboards in OBS, and a background-removed webcam feed. The app must be open. All times are US Eastern.";
+    "dashboards in OBS, a be right back timer, and a background-removed webcam feed. The app must be open. All times are US Eastern.";
 
 struct ProtocolError : std::runtime_error {
     ProtocolError(int code, const std::string& message, Json data = nullptr)
