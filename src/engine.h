@@ -25,6 +25,8 @@ public:
     Json status();
     void command(const Json& request);
     Frame next(uint64_t previous, bool output);
+    // The dashboard picked for OBS. Waits briefly for a change from the one shown.
+    std::string nextDashboard(const std::string& shown);
 private:
     using Clock = std::chrono::steady_clock;
     void worker();
@@ -37,9 +39,9 @@ private:
     int selected = 0;
     bool live = false, exiting = false, rescan = true;
     uint64_t generation = 0, sequence = 1;
-    Clock::time_point lastOutput{}, lastFrame{};
+    Clock::time_point lastOutput{}, lastDashboard{}, lastFrame{};
     double fps = 0;
-    std::string error, notice, backend;
+    std::string error, notice, backend, dashboard;
     Json scene;
     std::shared_ptr<const std::string> image;
     std::thread thread;

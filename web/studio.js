@@ -19,6 +19,11 @@ function warn(text) {
   el('warning').textContent = text;
 }
 
+function source(id, connected) {
+  if (connected) status(id,'Source connected','on');
+  else status(id,'Waiting for source');
+}
+
 function show(state) {
   if (!initialized) {
     initialized = true;
@@ -45,8 +50,8 @@ function show(state) {
   if (state.ready) status('status','Camera on','on');
   else if (running) status('status','Starting…','pending');
   else status('status','Camera off');
-  if (state.connected) status('connection','Source connected','on');
-  else status('connection','Waiting for source');
+  source('connection', state.connected);
+  source('dashboardConnection', state.dashboardConnected);
   const fps = state.ready && state.fps ? state.fps.toFixed(1) : '30';
   el('format').innerHTML = '1920 × 1080 <b>·</b> ' + fps + ' fps';
   el('engine').textContent = state.ready ?
@@ -54,12 +59,13 @@ function show(state) {
   warn(message || state.error || state.notice);
 }
 async function poll() {
-  const before = edits;
+  const before = edits, asked = performance.now();
   try {
     const res = await fetch('state', {cache:'no-store',signal:AbortSignal.timeout(2000)});
     if (!res.ok) throw new Error();
     const state = await res.json();
     show(state);
+    window.dispatchEvent(new CustomEvent('state', {detail:{asked, dashboard:state.dashboard}}));
     // An AI assistant can adjust the picture too. Never replace edits in progress.
     const scene = JSON.stringify(state.scene);
     if (before === edits && !saving && scene !== shownScene) {

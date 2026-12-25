@@ -35,9 +35,14 @@ const Json& tools() {
         return Json::array({
             tool("get_status", "Get status", "Read the stream schedule and its current phase, plus the webcam state, "
                  "available cameras and picture adjustments.", none, true),
-            tool("list_dashboards", "List dashboards", "List the pre/post stream dashboards with the URL to paste into an OBS "
-                 "Browser source (1920x1080, Local file unchecked). Also returns the camera feed URL. The URLs are private to this PC.",
+            tool("list_dashboards", "List dashboards", "List the pre/post stream dashboards, the selected one and the URLs to paste "
+                 "into an OBS Browser source (1920x1080, Local file unchecked). dashboard_url follows the selected dashboard. "
+                 "The url of a listed dashboard always shows that one. Also returns the camera feed URL. The URLs are private to this PC.",
                  none, true),
+            tool("select_dashboard", "Select dashboard", "Pick the pre/post stream dashboard. OBS sources that use dashboard_url "
+                 "switch to it right away, which can be on air.", object({
+                {"file", {{"type","string"}, {"description","File name from list_dashboards."}}}
+            }, {"file"}), false),
             tool("set_schedule", "Set schedule", "Replace the schedule shared by every countdown dashboard. Dashboards open in OBS "
                  "update within seconds. They count down to the current stream, show it as live for its length, "
                  "then switch to post-stream and count down to the next one.", object({
@@ -57,8 +62,8 @@ const Json& tools() {
                 {"y", range(-50,50,"Vertical position of the person in percent. Negative is down, 0 is centered.")},
                 {"zoom", range(100,200,"Size of the person in percent.")},
                 {"edge", range(0,45,"Edge cleanup. Higher removes more faint areas around the person.")},
-                {"background", {{"type","string"}, {"enum",{"poe2","twitch","rochester","none"}},
-                    {"description","Artwork behind the person: Path of Exile 2, Twitch Game Night, Twitch Rochester Skyline, "
+                {"background", {{"type","string"}, {"enum",{"poe2","rochester","none"}},
+                    {"description","Artwork behind the person: Path of Exile 2, Twitch Rochester Skyline, "
                      "or none for a transparent feed that shows only the person over other OBS sources."}}},
                 {"head", head}, {"mirror", mirror}, {"lightning", lightning},
                 {"weather", {{"type","string"}, {"enum",{"auto","rain","snow","off"}},
@@ -144,6 +149,11 @@ Json callTool(Engine& engine, std::mutex& scheduleMutex, const std::string& sour
         std::lock_guard lock(scheduleMutex);
         return {{"schedule",describeSchedule()}, {"camera",describeCamera(engine)}};
     }
+    if (name == "select_dashboard") {
+        engine.command({{"action","dashboard"}, {"file",input.at("file")}});
+        const auto s = engine.status();
+        return {{"selected",s["dashboard"]}, {"obs_connected",s["dashboardConnected"]}};
+    }
     if (name == "list_dashboards") {
         auto list = Json::array();
         for (auto& page : listDashboards()) {
@@ -151,7 +161,8 @@ Json callTool(Engine& engine, std::mutex& scheduleMutex, const std::string& sour
             list.push_back({{"file",file}, {"follows_schedule",page.at("scheduled")},
                             {"url",source + "dashboards/" + httplib::encode_uri_component(file)}});
         }
-        return {{"dashboards",list}, {"camera_url",source + "obs"}};
+        return {{"dashboards",list}, {"selected",engine.status()["dashboard"]},
+                {"dashboard_url",source + "dashboard"}, {"camera_url",source + "obs"}};
     }
     if (name == "set_schedule") {
         const auto next = input.at("next_stream").get<std::string>();

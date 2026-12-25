@@ -6,7 +6,6 @@
   const names = {
     PathOfExile2LivestreamDashboard: 'Path of Exile 2', GW2LivestreamDashboard: 'Guild Wars 2',
     HitmanLivestreamDashboard: 'HITMAN', CrimsonSkiesLivestreamDashboard: 'Crimson Skies',
-    TwitchLivestreamDashboard: 'Twitch Game Night',
     TwitchRochesterDashboard: 'Twitch Rochester Skyline',
     BRBTavern: 'BRB Tavern (break timer)'
   };
@@ -25,6 +24,7 @@
   const start = el('startAt'), next = el('nextAt'), length = el('length');
   const phases = [...document.querySelectorAll('[data-phase]')];
   let dashboards = [], phase = 'countdown', stored = null, seen = '', initial = '', saving = false, failure = '';
+  let feedUrl, picking = 0, pickedAt = 0;
 
   new ResizeObserver(() => {
     frame.style.transform = 'scale(' + stage.clientWidth / 1920 + ')';
@@ -150,17 +150,39 @@
   setInterval(load, 2000);
 
   for (const button of phases) button.onclick = () => { phase = button.dataset.phase; preview(); };
-  picker.onchange = () => { localStorage.setItem('dashboard', selected().file); preview(); };
-  el('copyDashboard').onclick = () => copy(el('copyDashboard'), pageUrl());
+  // OBS follows the picked dashboard. Both use the choice stored by the app.
+  async function pick() {
+    preview();
+    ++picking;
+    let failed = false;
+    try { await send({action:'dashboard', file:selected().file}); }
+    catch { failed = true; }
+    --picking;
+    pickedAt = performance.now();
+    el('dashboardWarning').hidden = !failed;
+    if (failed) el('dashboardWarning').textContent = 'Could not switch the dashboard in OBS. Pick it again.';
+  }
+  picker.onchange = pick;
+  // An AI assistant can pick one too. Ignore answers from before the latest pick here.
+  window.addEventListener('state', ({detail}) => {
+    const index = dashboards.findIndex(page => page.file === detail.dashboard);
+    if (picking || detail.asked < pickedAt || index < 0 || index === picker.selectedIndex) return;
+    picker.selectedIndex = index;
+    preview();
+  });
+  el('copyDashboard').onclick = () => copy(el('copyDashboard'), feedUrl);
   el('dashboardInfo').onclick = () => el('dashboardHelp').showModal();
   window.addEventListener('tabchange', preview);
 
   async function find() {
+    let chosen;
     try {
       const responses = await Promise.all([fetch('dashboards'), fetch('state')]);
       if (responses.some(res => !res.ok)) throw new Error();
       const [list, state] = await Promise.all(responses.map(res => res.json()));
       url = state.url;
+      feedUrl = state.dashboardUrl;
+      chosen = state.dashboard;
       const order = Object.keys(names), rank = file => (order.indexOf(file.replace(/[.]html$/, '')) + 1) || 99;
       dashboards = list.sort((a, b) => rank(a.file) - rank(b.file) || a.file.localeCompare(b.file));
     } catch {
@@ -173,9 +195,10 @@
       return;
     }
     picker.replaceChildren(...dashboards.map(page => new Option(title(page.file), page.file)));
-    picker.selectedIndex = Math.max(0, dashboards.findIndex(page => page.file === localStorage.getItem('dashboard')));
+    const saved = dashboards.findIndex(page => page.file === chosen);
+    picker.selectedIndex = Math.max(0, saved);
     picker.disabled = false;
-    preview();
+    if (saved < 0) pick(); else preview();
   }
   load();
   find();

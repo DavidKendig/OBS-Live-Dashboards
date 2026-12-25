@@ -14,13 +14,13 @@
   const size = mask.width * mask.height;
   const table = new Uint8ClampedArray(256);
   const nap = ms => new Promise(resolve => setTimeout(resolve, ms));
-  let after = '0', edge, lastFrameTime = 0;
+  let after = '0', edge, version, lastFrameTime = 0;
   function clear() {
     output.clearRect(0,0,subject.width,subject.height);
     lastFrameTime = 0;
   }
-  // The Path of Exile 2 artwork is built in. The others are dashboard pages without their text.
-  const pages = {twitch:'TwitchLivestreamDashboard.html', rochester:'TwitchRochesterDashboard.html'};
+  // The Path of Exile 2 artwork is built in. Others are dashboard pages without their text.
+  const pages = {rochester:'TwitchRochesterDashboard.html'};
   function setBackground(name) {
     if (stage.dataset.background === name || !stage.dataset.pages) return;
     stage.dataset.background = name;
@@ -74,6 +74,9 @@
       try {
         const res = await fetch('frame?after=' + after, {cache:'no-store',signal:AbortSignal.timeout(2500)});
         if (!res.ok && res.status !== 304) throw new Error('Source offline');
+        // OBS keeps this page open while the app is updated.
+        version ??= res.headers.get('X-Version');
+        if (version !== res.headers.get('X-Version')) { location.reload(); return; }
         apply(JSON.parse(res.headers.get('X-Scene')));
         after = res.headers.get('X-Sequence');
         if (res.status === 204) { if (lastFrameTime) clear(); }

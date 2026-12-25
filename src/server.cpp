@@ -77,6 +77,7 @@ struct Server::Impl {
     std::string view = "/" + storedKey(".local/output.key") + "/";
     std::string admin = "/" + token() + "/";
     std::string assistant = "/" + storedKey(toolKeyFile) + "/";
+    std::string version;
     httplib::Server http;
     std::thread listener;
     std::mutex scheduleMutex;
@@ -115,6 +116,7 @@ struct Server::Impl {
             auto frame = engine.next(after, obs);
             res.set_header("X-Scene", frame.scene.dump());
             res.set_header("X-Sequence", std::to_string(frame.number));
+            res.set_header("X-Version", version);
             if (!frame.image) res.status = 204;
             else if (frame.number == after) res.status = 304;
             else res.set_content(*frame.image, "application/octet-stream");
@@ -161,6 +163,7 @@ struct Server::Impl {
         // read-only URL. File access is limited to web pages and images directly in
         // the app folder, the schedule and the Music and assets folders.
         asset(view+"obs","output.html","text/html; charset=utf-8");
+        asset(view+"dashboard","dashboard.html","text/html; charset=utf-8");
         asset(admin+"studio","studio.html","text/html; charset=utf-8");
         // Artwork is optional. Pages fall back to plain backgrounds without it.
         http.Get("/citadel[.]webp", [](const Request&, Response& res) {
@@ -168,12 +171,21 @@ struct Server::Impl {
             catch (const std::exception&) { res.status = 404; }
         });
         asset("/stream-schedule[.]js","../stream-schedule.js","text/javascript; charset=utf-8");
-        for (auto name : {"weather","render","studio","schedule"})
+        for (auto name : {"weather","render","studio","schedule","dashboard"})
             asset(std::string("/") + name + "[.]js", std::string(name)+".js", "text/javascript");
         for (auto name : {"stage","studio"})
             asset(std::string("/") + name + "[.]css", std::string(name)+".css","text/css");
+        // Pages stay open in OBS while the app restarts. They reload after an update.
+        std::string pageCode;
+        for (auto name : {"output.html","stage.css","weather.js","render.js","dashboard.html","dashboard.js"})
+            pageCode += readAsset(name);
+        version = std::to_string(std::hash<std::string>{}(pageCode));
         stream(view, true);
         stream(admin, false);
+        http.Get(view+"current", [this](const Request& req, Response& res) {
+            res.set_content(Json{{"dashboard",engine.nextDashboard(req.get_param_value("shown"))}, {"version",version}}
+                .dump(-1,' ',true,Json::error_handler_t::replace), "application/json");
+        });
         schedule(pages);
         schedule(admin);
         http.Get(pages+R"(([\w -]+\.(html|js|css|png|jpg|webp|svg|woff2)))", [](const Request& req, Response& res) {
@@ -188,6 +200,7 @@ struct Server::Impl {
         http.Get(admin+"state", [this](const Request&, Response& res) {
             auto state = engine.status();
             state["url"] = origin + view + "obs";
+            state["dashboardUrl"] = origin + view + "dashboard";
             state["program"] = programPath();
             res.set_content(state.dump(-1,' ',true,Json::error_handler_t::replace), "application/json");
         });
@@ -244,6 +257,7 @@ void Server::test(bool camera) {
     };
     get(app.admin+"studio");
     get(app.view+"obs");
+    get(app.view+"dashboard");
     get("/citadel.webp", std::filesystem::exists("assets/citadel.webp") ? 200 : 404);
     get(app.view+"state", 404);
     // Every dashboard loads with its schedule. Private files and controls do not.
@@ -271,6 +285,13 @@ void Server::test(bool camera) {
     check(tool(app.view, status) == 404, "Viewer must not run assistant tools.");
     check(tool(app.assistant, status, {{"Origin","https://example.com"}}) == 403, "Web pages must not run assistant tools.");
     check(tool(app.assistant, {{"name","adjust_camera"}, {"arguments",{{"x",51}}}}) == 400, "Out of range settings must be refused.");
+    check(Json::parse(get(app.view+"current")->body).contains("dashboard"), "OBS cannot follow the dashboard.");
+    check(Json::parse(get(app.admin+"state")->body).at("dashboardConnected"), "Dashboard reader did not register.");
+    for (auto file : {"missing.html", "README.md", "../index.html", "web/studio.html"}) {
+        rejected = client.Post(app.admin+"control", {{"Origin",origin}},
+            Json{{"action","dashboard"}, {"file",file}}.dump(), "application/json");
+        check(rejected && rejected->status == 400, "Only dashboards in the app folder can be picked.");
+    }
     auto denied = client.Post(app.view+"control", {{"Origin",origin}}, "{}", "application/json");
     check(denied && denied->status == 404, "Viewer must not have camera controls.");
     denied = client.Post(app.admin+"control", "{}", "application/json");

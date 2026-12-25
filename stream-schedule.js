@@ -230,7 +230,7 @@ const StreamSchedule = (() => {
     }
   }
 
-  // Guild Wars 2 and Game Night use the same countdown and live indicator.
+  // Guild Wars 2 uses this plain countdown and live indicator.
   function standard(title, color) {
     watch(view => {
       const live = view.state === 'live';

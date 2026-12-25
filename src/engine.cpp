@@ -4,6 +4,7 @@
 #include "matte.h"
 #include <windows.h>
 #include <objbase.h>
+#include <filesystem>
 #include <fstream>
 #include <cmath>
 
@@ -22,7 +23,7 @@ Json clean(const Json& input) {
     auto mode = input.value("weather", "auto");
     if (mode != "snow" && mode != "rain" && mode != "off") mode = "auto";
     auto background = input.value("background", "poe2");
-    if (background != "twitch" && background != "rochester" && background != "none") background = "poe2";
+    if (background != "rochester" && background != "none") background = "poe2";
     return Json{
         {"background", background}, {"head", input.value("head",true)},
         {"mirror", input.value("mirror",false)}, {"lightning", input.value("lightning",true)},
@@ -31,6 +32,11 @@ Json clean(const Json& input) {
         {"y", std::clamp(input.value("y",0),-50,50)},
         {"edge", std::clamp(input.value("edge",10),0,45)}
     };
+}
+constexpr auto dashboardFile = ".local/dashboard.txt";
+// Only web pages directly in the app folder.
+bool isDashboard(const std::string& name) {
+    return name.ends_with(".html") && name.find_first_of("/\\:") == std::string::npos && std::filesystem::is_regular_file(name);
 }
 // Sample the unprocessed sensor image in memory. A dark lens and an empty
 // but well-lit chair both produce an empty matte, but need different advice.
@@ -50,6 +56,7 @@ Engine::Engine() : scene(clean(Json::object())) {
     if (std::ifstream in{".local/scene.json"}; in) {
         try { scene = clean(Json::parse(in)); } catch (const Json::exception&) {}
     }
+    if (std::ifstream in{dashboardFile}; !std::getline(in, dashboard) || !isDashboard(dashboard)) dashboard.clear();
     thread = std::thread(&Engine::worker, this);
 }
 Engine::~Engine() {
@@ -78,7 +85,8 @@ Json Engine::status() {
     return {{"cameras",names}, {"selected",selected}, {"scanning",rescan},
             {"active",live}, {"ready",image && Clock::now()-lastFrame < 1s},
             {"fps",fps}, {"backend",backend}, {"error",error}, {"notice",notice}, {"scene",scene},
-            {"connected",Clock::now()-lastOutput < 2s}};
+            {"connected",Clock::now()-lastOutput < 2s},
+            {"dashboard",dashboard}, {"dashboardConnected",Clock::now()-lastDashboard < 2s}};
 }
 void Engine::command(const Json& data) {
     std::lock_guard lock(mutex);
@@ -90,6 +98,13 @@ void Engine::command(const Json& data) {
         if (!(out << updated.dump(2)).flush()) throw std::runtime_error("Cannot save settings.");
         scene = std::move(updated);
         ++sequence;
+    } else if (action == "dashboard") {
+        const auto file = data.at("file").get<std::string>();
+        if (!isDashboard(file)) throw std::invalid_argument("No such dashboard.");
+        if (dashboard == file) return;
+        std::ofstream out(dashboardFile, std::ios::trunc);
+        if (!(out << file).flush()) throw std::runtime_error("Cannot save the dashboard.");
+        dashboard = file;
     } else if (action == "start") {
         const int index = data.at("camera").get<int>();
         if (index < 0 || index >= static_cast<int>(devices.size()) || rescan)
@@ -111,6 +126,12 @@ Frame Engine::next(uint64_t previous, bool output) {
     changed.wait_for(lock, 250ms, [&]{ return sequence != previous || exiting; });
     auto current = (Clock::now() - lastFrame < 1s) ? image : nullptr;
     return {sequence, scene, current};
+}
+std::string Engine::nextDashboard(const std::string& shown) {
+    std::unique_lock lock(mutex);
+    lastDashboard = Clock::now();
+    changed.wait_for(lock, 500ms, [&]{ return dashboard != shown || exiting; });
+    return dashboard;
 }
 void Engine::refresh() {
     auto found = cameras();

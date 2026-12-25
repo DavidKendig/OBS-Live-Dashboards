@@ -133,6 +133,8 @@ int desktop(HINSTANCE app, const std::wstring& url) {
 
 int WINAPI wWinMain(HINSTANCE app, HINSTANCE, LPWSTR cmd, int) {
     auto args = std::wstring_view(cmd);
+    // Start-Process leaves a space after the arguments.
+    while (args.ends_with(L' ')) args.remove_suffix(1);
     const bool test = args == L"--self-test" || args == L"--camera-test";
     int result = 1;
     bool com = false, mf = false;

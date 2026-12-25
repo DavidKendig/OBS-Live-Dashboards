@@ -10,12 +10,12 @@ Build it once with [`Build.ps1`](#build-and-check), then open **OBS Live Dashboa
 
 ### Pre/Post Stream
 
-1. Pick a **Dashboard**. The preview shows it before, during and after the stream.
+1. Pick a **Dashboard**. The preview shows it before, during and after the stream. OBS switches to the picked dashboard right away, even on air.
 2. Choose the date and time of the **Current stream** and the **Next stream** in Eastern time, then a **Stream length** in 15-minute steps. When that time is up, the dashboard switches from live to post-stream and counts down to the next stream.
 3. Choose **Save schedule**. All dashboards share it. Browser sources already open in OBS update within a few seconds.
-4. Choose **Copy source URL**. In OBS, add a **Browser** source, leave **Local file** unchecked, paste the URL and set **1920 × 1080**. Each dashboard has its own URL, and one source covers every phase.
+4. Choose **Copy source URL**. In OBS, add a **Browser** source, leave **Local file** unchecked, paste the URL and set **1920 × 1080**. You only do this once. The source follows the picked dashboard and covers every phase. The app shows **Source connected** when OBS is reading it.
 
-The post-stream screen stays up for the rest of the day and for at least six hours. After that the page returns to a plain countdown. The app must be running when OBS loads a copied URL. A page that is already loaded keeps counting if the app closes. HTML files added to this folder appear in the list the next time the app opens.
+The post-stream screen stays up for the rest of the day and for at least six hours. After that the page returns to a plain countdown. The app must be running when OBS loads a copied URL. A page that is already loaded keeps counting if the app closes, and follows your picks again when the app is back. HTML files added to this folder appear in the list the next time the app opens.
 
 ### Livestream
 
@@ -25,7 +25,7 @@ The post-stream screen stays up for the rest of the day and for at least six hou
 
 Under **Dashboard**, choose what appears behind you. The source URL stays the same, and OBS follows the change.
 
-- **Path of Exile 2**, **Twitch Game Night** and **Twitch Rochester Skyline** play the dashboard's animated artwork without its countdown and links.
+- **Path of Exile 2** and **Twitch Rochester Skyline** play the dashboard's animated artwork without its countdown and links.
 - **Transparent (no background)** sends only you to OBS. Place the source above your game capture or another scene. **Head only** follows your face and hides everything below your chin. Turn it off to show your whole outline. The checkerboard in the preview marks the see-through area.
 
 **Stop camera** releases the webcam and removes the person from the output. The background keeps running. Closing the app also ends capture. The app always opens with the camera off.
@@ -52,7 +52,8 @@ For Claude Desktop and other MCP apps, add this to their configuration file and 
 | Tool | What it does |
 | --- | --- |
 | `get_status` | Reads the schedule, its current phase and the camera state |
-| `list_dashboards` | Lists the dashboards and camera feed with their OBS URLs |
+| `list_dashboards` | Lists the dashboards, the picked one and the OBS URLs |
+| `select_dashboard` | Picks the dashboard that OBS shows |
 | `set_schedule` | Sets the current stream, next stream and length |
 | `start_camera`, `stop_camera`, `refresh_cameras` | Controls the webcam |
 | `adjust_camera` | Sets the background, head only, X, Y, zoom, edge cleanup, mirror, weather and lightning |
@@ -91,10 +92,10 @@ For hosted pages, publish both supporting files and the `assets` folder alongsid
 
 ## Dashboards
 
-### Twitch / Game Night Dashboard ([`TwitchLivestreamDashboard.html`](TwitchLivestreamDashboard.html))
-Neon signs light up over a rainy arcade street as light trails race past the countdown. The timer ticks down above a segmented seconds bar, and pixel confetti appears when the scheduled broadcast starts. The equalizer bars are decorative and use no audio input.
+### Twitch Rochester Skyline ([`TwitchRochesterDashboard.html`](TwitchRochesterDashboard.html))
+The Rochester, NY skyline stands against a neon sunset, with its lights and reflections moving on the water. A large game controller floats above the countdown, and fireworks go off when the scheduled broadcast starts.
 
-The artwork is in `assets`. The fonts and QR code are embedded. Keep both shared schedule files beside the HTML for offline use in OBS. Set `ANIMATE_CITY = false` to stop the street and weather effects or `SHOW_QR = false` to hide the QR code. The browser's reduced motion setting also stops the decorative animations around the timer and emblem.
+The artwork is drawn in code. The fonts and QR code are embedded. Keep both shared schedule files beside the HTML for offline use in OBS. Set `ANIMATE_CITY = false` to stop the animated skyline or `SHOW_QR = false` to hide the QR code. The browser's reduced motion setting also stops the animations.
 
 ## Features
 
@@ -112,13 +113,13 @@ The artwork is in `assets`. The fonts and QR code are embedded. Keep both shared
 
 1. **Open OBS Studio** and select the scene where you want the dashboard (e.g., a "Starting Soon" or "Be Right Back" scene).
 2. In the **Sources** panel, click the **+** button and select **Browser**.
-3. Give the source a name (e.g., "Game Night Countdown") and click **OK**.
+3. Give the source a name (e.g., "Pre-stream Countdown") and click **OK**.
 4. In the Browser Source properties, choose **one** of the following methods:
 
 #### Option A: Local File (works without the app)
 
 1. Check the **Local file** checkbox.
-2. Click **Browse** and navigate to the `.html` file you want to use (e.g., `TwitchLivestreamDashboard.html`).
+2. Click **Browse** and navigate to the `.html` file you want to use (e.g., `TwitchRochesterDashboard.html`).
 3. Set the **Width** and **Height** to match your canvas resolution (e.g., `1920` x `1080`).
 4. Click **OK**.
 
@@ -129,7 +130,7 @@ Paste the URL copied from OBS Live Dashboard with **Local file** unchecked. The 
 If you host the HTML files on a web server or GitHub Pages:
 
 1. Leave the **Local file** checkbox unchecked.
-2. Paste the URL into the **URL** field (e.g., `https://yourdomain.com/TwitchLivestreamDashboard.html`).
+2. Paste the URL into the **URL** field (e.g., `https://yourdomain.com/TwitchRochesterDashboard.html`).
 3. Set the **Width** and **Height** to match your canvas resolution (e.g., `1920` x `1080`).
 4. Click **OK**.
 
@@ -165,7 +166,7 @@ For a "Starting Soon" or "BRB" screen, make the Browser Source fill the entire c
 
 Media Foundation handles camera input. ONNX Runtime runs Robust Video Matting using DirectML with a CPU fallback. The C++ worker keeps recurrent state between frames and discards it on stop. For the head only view, the Windows face detector finds your face on this PC, and the outline carries it through frames where you look away. The worker sends a masked full-size JPEG and corresponding 960 × 540 alpha plane together. The preview and OBS use the same canvas compositor. Slow readers skip to the latest frame. The app does not record video or capture audio.
 
-The HTTP server listens only on `127.0.0.1:17863`. The source URL gives read access to the live output from this PC. The dashboard URLs share its private key. Keep them private along with `.local/output.key`, `OBS Live Dashboard.json`, and any OBS collection exports or backups containing it. The app uses a separate, temporary control URL. Camera settings are in `.local/scene.json` and the schedule is in `StreamSchedule.txt`. Keep the original output key across rebuilds to retain the OBS connection.
+The HTTP server listens only on `127.0.0.1:17863`. The source URL gives read access to the live output from this PC. The dashboard URLs share its private key. Keep them private along with `.local/output.key`, `OBS Live Dashboard.json`, and any OBS collection exports or backups containing it. The app uses a separate, temporary control URL. Camera settings are in `.local/scene.json`, the picked dashboard is in `.local/dashboard.txt` and the schedule is in `StreamSchedule.txt`. Keep the original output key across rebuilds to retain the OBS connection.
 
 ## Build and check
 
@@ -193,7 +194,6 @@ The public GitHub repository includes the camera backdrop but leaves out most ot
 | File | Used by | On GitHub |
 | --- | --- | --- |
 | `assets/citadel.webp` | Camera backdrop | Included |
-| `assets/arcade.webp`, `assets/swamp-dog.webp` | Twitch / Game Night dashboard | Left out |
 | `src/stream.ico` | App icon, read when building | Left out |
 
 ## Credits

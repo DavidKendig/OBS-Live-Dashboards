@@ -2,8 +2,8 @@
 // Edit the three settings below, save, then refresh the OBS Browser Source.
 // Keep the quotation marks around the times.
 
-Start = "2026-12-24 9:00 PM"
-Next = "2026-12-29 8:30 PM"
+Start = "2026-12-29 9:00 PM"
+Next = "2026-12-30 8:30 PM"
 LiveMinutes = 15
 
 // For two specific broadcasts, replace the settings above using this format.

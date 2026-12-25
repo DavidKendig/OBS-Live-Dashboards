@@ -63,8 +63,8 @@ b {color:#727e8a;font-weight:600;margin:0 5px}
 .obsmark {stroke-width:1.4px;color:#d9dee7;width:37px;height:37px}
 .obsmark path {fill:currentColor;stroke:none}
 .obs h2 {font-size:15px;margin:0 0 4px}
-#connection {font-size:12px;gap:6px}
-#connection i {width:6px;height:6px}
+.obs .status {font-size:12px;gap:6px}
+.obs .status i {width:6px;height:6px}
 .secondary, select {border:1px solid #373e49; background:#21262e;height:38px;border-radius:8px}
 .secondary {font-size:13px;padding:0 14px}
 .secondary:enabled:hover,select:enabled:hover {background-color:#293039}
