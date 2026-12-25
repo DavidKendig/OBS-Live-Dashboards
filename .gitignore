@@ -25,6 +25,3 @@ __pycache__/
 *.gif
 *.webp
 *.ico
-# Except the Path of Exile 2 artwork.
-!/assets/citadel.webp
-!/assets/poe2-logo.png

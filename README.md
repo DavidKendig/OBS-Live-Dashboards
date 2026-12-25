@@ -189,11 +189,12 @@ Get-Content .local\test.txt
 
 ## Artwork and music
 
-The public GitHub repository includes the camera backdrop but leaves out most other image files and the music. The app and dashboards still run without them and show plain backgrounds. To use your own artwork, add files at the paths marked as left out. Git ignores them there.
+The public GitHub repository leaves out the image files, the music and the built app. The Twitch Rochester Skyline dashboard is complete because its artwork is drawn in code. The app and the other dashboards still run without them and show plain backgrounds. To use your own artwork, add files at the paths marked as left out. Git ignores them there.
 
 | File | Used by | On GitHub |
 | --- | --- | --- |
-| `assets/citadel.webp` | Camera backdrop | Included |
+| `assets/citadel.webp` | Path of Exile 2 dashboard and camera backdrop | Left out |
+| `assets/poe2-logo.png` | Path of Exile 2 dashboard | Left out |
 | `src/stream.ico` | App icon, read when building | Left out |
 
 ## Credits
