@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 David Kendig
+     SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Traveller · Swamp Dog Games</title>
+  <link rel="stylesheet" href="assets/traveller.css">
+</head>
+<body class="orbit">
+<script>
+  // The Livestream tab requests the moving artwork without the pre/post overlay.
+  const options = new URLSearchParams(location.search);
+  const backdrop = options.has('backdrop');
+  document.body.classList.toggle('backdrop', backdrop);
+  const SHOW_QR = true;
+</script>
+<div class="scene">
+  <div class="art" id="orbit" aria-hidden="true">
+    <canvas width="1672" height="941"></canvas>
+    <div id="flight">
+      <img src="assets/traveller-courier.webp" alt="">
+      <i class="ion port"></i><i class="ion starboard"></i>
+      <i class="beacon"></i><i class="cabin"></i><i class="cabin aft"></i>
+    </div>
+  </div>
+  <div class="panel">
+    <a href="https://swampdoggames.com" target="_blank" rel="noopener" class="brand"><img src="assets/traveller-emblem.svg" alt=""><span>Swamp Dog Games</span></a>
+    <div class="location">
+      <svg viewBox="0 0 70 32" aria-hidden="true">
+        <path fill="none" d="M5 21 22 7 38 22 58 7"/>
+        <circle cx="5" cy="21" r="3"/><circle cx="22" cy="7" r="3"/><circle cx="38" cy="22" r="3"/>
+        <circle cx="58" cy="7" r="4" fill="#ffab64"/><circle class="route" cx="58" cy="7" r="5" fill="none"/>
+      </svg>
+      <span>Spinward Marches</span>
+    </div>
+    <main class="transmission">
+      <img class="wordmark" src="assets/traveller-mark.svg" alt="Traveller">
+      <div class="state">
+        <svg viewBox="0 0 65 30" aria-hidden="true">
+          <defs><path id="pointer" d="M0 0H10L22 15 10 30H0L12 15Z"/></defs>
+          <use href="#pointer"/><use x="21" href="#pointer"/><use x="42" href="#pointer"/>
+        </svg>
+        <h1 id="status" aria-live="polite">Stream starts in</h1>
+      </div>
+      <div id="broadcast" hidden>Next broadcast in</div>
+      <div id="countdown" class="digits" role="timer">
+        <div class="pair" id="day-unit" hidden><b id="days">00</b><small>Days</small></div>
+        <i class="colon" id="day-colon" hidden></i>
+        <div class="pair"><b id="hours">00</b><small>Hours</small></div><i class="colon"></i>
+        <div class="pair"><b id="minutes">00</b><small>Minutes</small></div><i class="colon"></i>
+        <div class="pair"><b id="seconds">00</b><small>Seconds</small></div>
+      </div>
+      <div id="rail" class="rail" aria-hidden="true"><b></b></div>
+      <div id="message" hidden></div>
+      <div class="schedule">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2V8M17 2V8M3 11H21M7 16H11"/></svg>
+        <span id="date"></span><i></i><span id="time"></span>
+      </div>
+      <p id="upcoming"></p>
+    </main>
+    <footer>
+      <nav class="channels" aria-label="Watch Swamp Dog Games">
+      <a href="https://www.youtube.com/@SwampDogLivestreams" target="_blank" rel="noopener" aria-label="YouTube, Swamp Dog Livestreams">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M16 5C4 5 2 5.5 1 9a42 42 0 0 0 0 14c1 3.5 3 4 15 4s14-.5 15-4a42 42 0 0 0 0-14C30 5.5 28 5 16 5Zm-3 6 9 5-9 5Z"/></svg>
+        <span>@SwampDogLivestreams</span>
+      </a>
+      <i aria-hidden="true"></i>
+      <a href="https://rumble.com/c/swampdoggames" target="_blank" rel="noopener" aria-label="Rumble, Swamp Dog Games">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M4 6q1.5-6 8-4c7 2 12 6 16 10q3 4 0 8c-4 4-9 8-16 10q-6 2-8-4Q1 16 4 6Zm7 6q.2-2.5 2.5-1.7 4 1.7 7.5 4.6 1.2 1.1 0 2.2-3.5 3-7.5 4.6Q11 22.5 11 20q-.6-4 0-8Z"/></svg>
+        <span>@SwampDogGames</span>
+      </a>
+      <i aria-hidden="true"></i>
+      <a href="https://www.twitch.tv/swampdoggames" target="_blank" rel="noopener" aria-label="Twitch, Swamp Dog Games">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M6 2h24v17l-7 7h-6l-5 5H9v-5H2V8Zm2 2v17h6v5l5-5h5l4-4V4Zm7 5h2.5v7H15Zm7 0h2.5v7H22Z"/></svg>
+        <span>@SwampDogGames</span>
+      </a>
+    </nav>
+
+      <a class="qr" href="https://www.youtube.com/@SwampDogLivestreams" rel="noopener" target="_blank">
+        <span>Scan to<br>watch</span>
+        <img src="assets/traveller-qr.svg" alt="Watch on YouTube">
+      </a>
+    </footer>
+  </div>
+</div>
+<script src="assets/traveller-scene.js"></script>
+<script src="assets/traveller-flight.js"></script>
+<script src="stream-schedule.js"></script>
+<script>
+  function renderSchedule(view) {
+    const live = view.state === 'live';
+    const el = id => document.getElementById(id);
+    if (view.changed) {
+      el('status').textContent = {
+        countdown: 'Stream starts in', after: 'Thanks for watching', live: 'Transmission active',
+        ended: 'Transmission ended', unavailable: 'Schedule pending'
+      }[view.state];
+      el('broadcast').hidden = view.state !== 'after';
+      el('rail').hidden = el('countdown').hidden = live || view.finished;
+      el('message').hidden = !el('countdown').hidden;
+      el('message').textContent = live ? 'Live now' : (view.state === 'ended' ? 'Thank you' : 'Stand by');
+      el('date').textContent = view.finished ? 'Next broadcast to be announced' : view.date;
+      el('time').textContent = view.time;
+      document.querySelector('.schedule i').hidden = el('time').hidden = view.finished;
+      el('upcoming').textContent = view.upcoming || '';
+    }
+    if (live || view.finished) return;
+    el('day-unit').hidden = el('day-colon').hidden = !view.days;
+    el('countdown').classList.toggle('days', view.days > 0);
+    el('days').style.fontSize = view.days >= 100 ? 36 / String(view.days).length + 'em' : '';
+    StreamSchedule.digits(view);
+    const progress = el('rail').firstElementChild;
+    progress.style.transitionDuration = view.changed || view.seconds === 59 ? '0s' : '';
+    progress.style.transform = 'scaleX(' + view.seconds / 60 + ')';
+  }
+  if (!backdrop) {
+    document.querySelector('.qr').hidden = !SHOW_QR;
+    if (typeof StreamSchedule === 'undefined') {
+      renderSchedule({state:'unavailable', finished:true, changed:true});
+    } else StreamSchedule.watch(renderSchedule);
+  }
+</script>
+</body>
+</html>

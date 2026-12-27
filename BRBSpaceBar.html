@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 David Kendig
+     SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Space Bar · Be Right Back · Swamp Dog Games</title>
+  <link rel="stylesheet" href="assets/traveller.css?crew">
+</head>
+<body class="lounge">
+<div class="scene">
+  <div class="art" id="bar" role="img" aria-label="A smiling white android behind the counter leads a toast with the otter, elf, wolf and two human crewmates on the customer side."><canvas width="1672" height="941"></canvas></div>
+  <div class="panel">
+    <header class="brand"><img src="assets/traveller-emblem.svg" alt=""><span>Swamp Dog Games</span></header>
+    <main class="break">
+      <div class="neon">
+        <svg viewBox="0 0 520 144" class="saturn" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="cyan" stroke-width="4" d="M31 83H151M63 97H151M369 83H489M369 97H457"/>
+          <path class="coral" stroke-width="5" d="M222 70a40 40 0 1 1 76 -16m-1 20a40 40 0 0 1 -65 18"/>
+          <path class="cyan" stroke-width="4.5" d="M303 37c62 -13 36 13 -35 40s-121 32 -62 -3"/>
+          <path class="coral star" stroke-width="3.8" d="M176 21v34m-15 -17h30m151 53v27m-12 -14h24"/>
+        </svg>
+        <h1><span>Be right</span>
+          <svg class="back" viewBox="0 0 520 238" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Back">
+            <g transform="translate(0 34) skewY(-5)">
+              <path d="M40 95Q16 77 58 50C112 13 192 5 189 42Q188 77 104 104C159 88 182 119 137 154C89 192 17 180 45 149L89 103M117 45Q83 100 65 161"/>
+              <path d="M236 111C230 88 204 97 181 131C145 187 196 178 232 119L246 97Q191 192 252 155L268 140"/>
+              <path d="M315 116C335 70 279 104 266 145Q253 192 328 139C409 81 451 -6 399 38Q371 62 318 171M332 146Q378 87 395 99Q415 116 343 136C371 125 365 204 436 137L468 108"/>
+              <path stroke-width="5" d="M72 207Q223 180 459 197M282 208L395 212"/>
+            </g>
+          </svg>
+        </h1>
+      </div>
+      <div class="return-label"><span class="timer-label">Returning in</span></div>
+      <div class="timer-display" id="countdown" role="timer"></div>
+    </main>
+  </div>
+</div>
+<script src="assets/traveller-scene.js"></script>
+<script src="assets/space-bar.js?toast2"></script>
+<script src="brb-timer.js"></script>
+<script>
+  SpaceBar.ready.then(() => runScene(SpaceBar.draw));
+  const clock = document.querySelector('.timer-display');
+  const label = document.querySelector('.timer-label');
+  BreakTimer.watch(({state,time}) => {
+    document.body.dataset.state = state;
+    label.textContent = {running: 'Returning in', idle: 'Docked at', done: 'Last call'}[state];
+    clock.textContent = {running: time, idle: 'The Space Bar', done: "Time’s up!"}[state];
+  });
+</script>
+</body>
+</html>

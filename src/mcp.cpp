@@ -68,8 +68,8 @@ const Json& tools() {
                 {"y", range(-50,50,"Vertical position of the person in percent. Negative is down, 0 is centered.")},
                 {"zoom", range(100,200,"Size of the person in percent.")},
                 {"edge", range(0,45,"Edge cleanup. Higher removes more faint areas around the person.")},
-                {"background", {{"type","string"}, {"enum",{"poe2","rochester","none"}},
-                    {"description","Artwork behind the person: Path of Exile 2, Twitch Rochester Skyline, "
+                {"background", {{"type","string"}, {"enum",{"poe2","rochester","traveller","none"}},
+                    {"description","Choose Path of Exile 2, Twitch Rochester Skyline, Traveller, "
                      "or none for a transparent feed that shows only the person over other OBS sources."}}},
                 {"head", head}, {"mirror", mirror}, {"lightning", lightning},
                 {"weather", {{"type","string"}, {"enum",{"auto","rain","snow","off"}},

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 122" fill="#ff5139" fill-rule="evenodd">
+  <title>Traveller</title>
+  <defs>
+    <path id="r" d="M0 0H63Q88 0 88 23V44Q88 63 69 66L91 100H60L39 68H26V100H0ZM26 21V47H55Q62 47 62 40V28Q62 21 55 21Z"/>
+    <path id="e" d="M0 0H78V21H26V39H72V59H26V79H78V100H0Z"/>
+    <path id="l" d="M0 0H26V78H74V100H0Z"/>
+  </defs>
+  <g transform="translate(18 1) skewX(-10)">
+    <path d="M0 0H88V23H57V100H30V23H0Z"/>
+    <use href="#r" x="94" transform="translate(6 0) scale(.94 1)"/>
+    <path d="M184 100L222 0H257L294 100H265L259 82H217L211 100ZM224 62H252L238 20Z"/>
+    <path d="M265 0H295L320 77L346 0H374L336 100H303Z"/>
+    <use href="#e" x="380"/><use href="#l" x="468"/><use href="#l" x="549"/>
+    <use href="#e" x="630"/><use href="#r" x="718"/>
+    <path d="M0 111H811V118H0Z"/>
+  </g>
+</svg>

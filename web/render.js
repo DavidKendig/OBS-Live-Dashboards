@@ -20,7 +20,7 @@
     lastFrameTime = 0;
   }
   // The Path of Exile 2 artwork is built in. Others are dashboard pages without their text.
-  const pages = {rochester:'TwitchRochesterDashboard.html'};
+  const pages = {rochester:'TwitchRochesterDashboard.html', traveller:'TravellerLivestreamDashboard.html'};
   function setBackground(name) {
     if (stage.dataset.background === name || !stage.dataset.pages) return;
     stage.dataset.background = name;

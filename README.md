@@ -25,7 +25,7 @@ The post-stream screen stays up for the rest of the day and for at least six hou
 
 Under **Dashboard**, choose what appears behind you. The source URL stays the same, and OBS follows the change.
 
-- **Path of Exile 2** and **Twitch Rochester Skyline** play the dashboard's animated artwork without its countdown and links.
+- **Traveller**, **Path of Exile 2** and **Twitch Rochester Skyline** play the dashboard's animated artwork without its countdown and links.
 - **Transparent (no background)** sends only you to OBS. Place the source above your game capture or another scene. **Head only** follows your face and hides everything below your chin. Turn it off to show your whole outline. The checkerboard in the preview marks the see-through area.
 
 **Stop camera** releases the webcam and removes the person from the output. The background keeps running. Closing the app also ends capture. The app always opens with the camera off.
@@ -117,6 +117,16 @@ LiveMinutes = 60
 For hosted pages, publish both supporting files and the `assets` folder alongside the HTML, then upload the updated text file whenever the times change. For direct desktop browser previews, use a trusted copy of the schedule file because the browser loads its settings as a local script.
 
 ## Dashboards
+
+### Traveller and Space Bar
+
+Open [the scene preview](assets/traveller-preview.html) to browse the five views with the bottom tabs or keys **1–5**. The preview leaves the active OBS sources alone.
+
+- In **Pre/Post Stream**, select **Traveller**. The [orbital dashboard](TravellerLivestreamDashboard.html) follows the shared schedule from countdown through live and post-show.
+- In **Livestream**, select **Traveller** to put the animated courier and planet behind the camera feed. The camera stays off until you start it.
+- In **BRB**, select **Space Bar**. The [bar scene](BRBSpaceBar.html) follows the app’s timer. Opened as a standalone local file, it counts down ten minutes. The smiling android leads the toast from behind the counter. The five guests join in one by one. Keep all six `crew-*.webp` files with `space-bar-stage.webp` in the `assets` folder.
+
+Keep the `assets` folder, `brb-timer.js`, `stream-schedule.js` and `StreamSchedule.txt` alongside these two pages. Both scenes work offline and support reduced motion.
 
 ### Twitch Rochester Skyline ([`TwitchRochesterDashboard.html`](TwitchRochesterDashboard.html))
 The Rochester, NY skyline stands against a neon sunset, with its lights and reflections moving on the water. A large game controller floats above the countdown, and fireworks go off when the scheduled broadcast starts.
@@ -222,6 +232,8 @@ The public GitHub repository leaves out the image files, the music and the built
 | `assets/citadel.webp` | Path of Exile 2 dashboard and camera backdrop | Left out |
 | `assets/poe2-logo.png` | Path of Exile 2 dashboard | Left out |
 | `BRBTavern.png` | Tavern BRB screen | Left out |
+| `assets/traveller-orbit.webp` and `assets/traveller-courier.webp` | Traveller dashboard and camera backdrop | Left out |
+| `assets/space-bar-stage.webp` and `assets/crew-*.webp` | Space Bar backdrop and six separate character sheets for the toast | Left out |
 | `src/stream.ico` | App icon, read when building | Left out |
 
 ## Credits

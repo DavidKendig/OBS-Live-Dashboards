@@ -23,7 +23,7 @@ Json clean(const Json& input) {
     auto mode = input.value("weather", "auto");
     if (mode != "snow" && mode != "rain" && mode != "off") mode = "auto";
     auto background = input.value("background", "poe2");
-    if (background != "rochester" && background != "none") background = "poe2";
+    if (background != "rochester" && background != "traveller" && background != "none") background = "poe2";
     return Json{
         {"background", background}, {"head", input.value("head",true)},
         {"mirror", input.value("mirror",false)}, {"lightning", input.value("lightning",true)},
